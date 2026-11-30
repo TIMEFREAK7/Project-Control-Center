@@ -39,7 +39,8 @@ import {
   nowInEffectiveZone,
 } from "../services/settingsService";
 import { listOllamaModels } from "../services/ollamaService";
-import { formatDateTime, localTodayIso } from "../utils/localDate";
+import { formatDate, formatDateTime, localTodayIso } from "../utils/localDate";
+import { plural } from "../utils/plural";
 
 var BLANK_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E";
 
@@ -267,7 +268,7 @@ export default function SettingsPage() {
       .then((models) => {
         setOllamaModels(models);
         notify(
-          models.length ? "Connected. " + models.length + " model(s) available." : "Connected, but no models are pulled yet — run “ollama pull <model>” on this PC.",
+          models.length ? "Connected. " + plural(models.length, "model") + " available." : "Connected, but no models are pulled yet — run “ollama pull <model>” on this PC.",
           models.length ? "success" : "warning"
         );
       })
@@ -339,12 +340,12 @@ export default function SettingsPage() {
           </select>
         </div>
         <p className="text-secondary" style={{ fontSize: "var(--text-sm)", marginTop: "var(--space-2)", marginBottom: 0 }}>
-          Today: <span className="mono">{localTodayIso()}</span> · Now: {nowInEffectiveZone()}
+          Today: {formatDate(localTodayIso())} · Now: {nowInEffectiveZone()}
         </p>
       </div>
 
       <div className="panel" style={{ maxWidth: 480 }}>
-        <h3 style={{ marginBottom: 6 }}>Reminder &amp; Lookahead Windows</h3>
+        <h3 style={{ marginBottom: 6 }}>Reminder &amp; lookahead windows</h3>
 
         <div className="field" style={{ maxWidth: 260 }}>
           <label htmlFor="settingsfield-due_soon_days">Dashboard "Due Soon" window (days)</label>
@@ -375,7 +376,7 @@ export default function SettingsPage() {
       </div>
 
       <div className="panel" style={{ maxWidth: 480 }}>
-        <h3 style={{ marginBottom: 6 }}>Document Nomenclature</h3>
+        <h3 style={{ marginBottom: 6 }}>Document nomenclature</h3>
         <p className="text-secondary" style={{ marginTop: 0, fontSize: "var(--text-13)" }}>
           When uploading a document, its filename is checked against this pattern and a non-blocking warning is shown on a
           mismatch — uploads are never rejected. Use the literal tokens PROJECT, DISCIPLINE, DOCUMENTTYPE, NUMBER, and REV;
@@ -403,7 +404,7 @@ export default function SettingsPage() {
 
       {window.PCC_ELECTRON ? (
         <div className="panel" style={{ maxWidth: 480 }}>
-          <h3 style={{ marginBottom: 6 }}>Data Mirror</h3>
+          <h3 style={{ marginBottom: 6 }}>Data mirror</h3>
           <p className="text-secondary" style={{ marginTop: 0, fontSize: "var(--text-13)" }}>
             One-way, read-only: this app writes a full data snapshot to the folder below roughly once an hour (plus once
             when you close the app). A separate, lightweight "At a Glance" app on Android reads this folder — see its own
@@ -432,7 +433,7 @@ export default function SettingsPage() {
 
       {window.PCC_ELECTRON ? (
         <div className="panel" style={{ maxWidth: 480 }}>
-          <h3 style={{ marginBottom: 6 }}>AI Assistant (Ollama)</h3>
+          <h3 style={{ marginBottom: 6 }}>AI assistant (Ollama)</h3>
           <p className="text-secondary" style={{ marginTop: 0, fontSize: "var(--text-13)" }}>
             Uses a locally-installed <a href="https://ollama.com" target="_blank" rel="noreferrer">Ollama</a> server on this
             PC — nothing is sent anywhere else. Install Ollama, pull a model (e.g. <span className="mono">ollama pull llama3</span>),
@@ -524,10 +525,10 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        <p className="text-secondary mono" style={{ fontSize: "var(--text-sm)", marginTop: "var(--space-3)" }}>
+        <p className="text-secondary" style={{ fontSize: "var(--text-sm)", marginTop: "var(--space-3)" }}>
           Last autosaved: {data.meta.last_saved_at ? formatDateTime(data.meta.last_saved_at) : "never yet"}
         </p>
-        <p className="text-secondary mono" style={{ fontSize: "var(--text-sm)", marginTop: 2 }}>
+        <p className="text-secondary" style={{ fontSize: "var(--text-sm)", marginTop: 2 }}>
           Last exported: {data.meta.last_exported_at ? formatDateTime(data.meta.last_exported_at) : "never yet"}
         </p>
 
@@ -548,7 +549,7 @@ export default function SettingsPage() {
 
       {recoveryKeys.length > 0 ? (
         <div className="panel" style={{ maxWidth: 480, borderColor: "var(--status-critical)" }}>
-          <h3 style={{ marginBottom: 6, color: "var(--status-critical)" }}>Data Recovery</h3>
+          <h3 style={{ marginBottom: 6, color: "var(--status-critical)" }}>Data recovery</h3>
           <p className="text-secondary" style={{ marginTop: 0, fontSize: "var(--text-13)" }}>
             This browser's saved data couldn't be read at least once, and the unreadable copy was kept below instead of
             being silently discarded. Each one is the raw text from that moment — download and inspect it if you think real

@@ -25,7 +25,7 @@ function KpiCard({ label, value, colorVar }: { label: string; value: string | nu
   return (
     <div className="kpi-card">
       <span className="kpi-card__label">{label}</span>
-      <span className="kpi-card__value mono" style={colorVar ? { color: `var(${colorVar})` } : undefined}>
+      <span className="kpi-card__value" style={colorVar ? { color: `var(${colorVar})` } : undefined}>
         {value}
       </span>
     </div>
@@ -53,19 +53,17 @@ function ComplianceRow({ label, group, onClick }: { label: string; group: Compli
 }
 
 export default function DocumentControlDashboardPage() {
-  const { activeProjects, projectsById, typesById, rows } = getDashboardSnapshot();
+  const { projectsById, typesById, rows } = getDashboardSnapshot();
 
   if (rows.length === 0) {
     return (
       <>
-        <h2 style={{ marginBottom: 4 }}>Document Control Dashboard</h2>
-        <p className="text-secondary" style={{ marginTop: 0, marginBottom: 20 }}>
-          No document requirements assigned across the active portfolio yet — assign some from Portfolio's Add/Edit Project
-          form.
-        </p>
+        <h2 style={{ marginBottom: 16 }}>Document Control Dashboard</h2>
         <div className="panel empty-state">
-          Nothing to show yet. Once projects have document requirements assigned, this dashboard will break down compliance
-          by project and by document type.
+          No document requirements on any active project yet. Add them in a project's details on Portfolio.
+          <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("portfolio")}>
+            Go to Portfolio
+          </button>
         </div>
       </>
     );
@@ -81,20 +79,16 @@ export default function DocumentControlDashboardPage() {
 
   return (
     <>
-      <h2 style={{ marginBottom: 4 }}>Document Control Dashboard</h2>
-      <p className="text-secondary" style={{ marginTop: 0, marginBottom: 20 }}>
-        Portfolio-wide document compliance across {activeProjects.length} active project{activeProjects.length === 1 ? "" : "s"}.
-      </p>
-
+      <h2 style={{ marginBottom: 16 }}>Document Control Dashboard</h2>
       <div className="kpi-grid">
-        <KpiCard label="TOTAL REQUIREMENTS" value={totalCount} />
-        <KpiCard label="AVAILABLE" value={`${pct(availableCount, totalCount)}%`} colorVar="--status-on-track" />
-        <KpiCard label="REQUIRED" value={requiredCount} colorVar={requiredCount > 0 ? "--status-at-risk" : null} />
-        <KpiCard label="OVERDUE" value={overdueCount} colorVar={overdueCount > 0 ? "--status-critical" : null} />
+        <KpiCard label="Total requirements" value={totalCount} />
+        <KpiCard label="Available" value={`${pct(availableCount, totalCount)}%`} colorVar="--status-on-track" />
+        <KpiCard label="Required" value={requiredCount} colorVar={requiredCount > 0 ? "--status-at-risk" : null} />
+        <KpiCard label="Overdue" value={overdueCount} colorVar={overdueCount > 0 ? "--status-critical" : null} />
       </div>
 
-      <div className="panel" style={{ marginTop: 16 }}>
-        <h3 style={{ marginBottom: 8 }}>Compliance by Project (worst first)</h3>
+      <div className="panel panel--flat" style={{ marginTop: 16 }}>
+        <h3 style={{ marginBottom: 8 }}>Compliance by project (worst first)</h3>
         <div className="attention-list">
           {projectGroups.map((g) => {
             const project = projectsById[g.key];
@@ -111,8 +105,8 @@ export default function DocumentControlDashboardPage() {
         </div>
       </div>
 
-      <div className="panel" style={{ marginTop: 16 }}>
-        <h3 style={{ marginBottom: 8 }}>Compliance by Document Type (worst first)</h3>
+      <div className="panel panel--flat" style={{ marginTop: 16 }}>
+        <h3 style={{ marginBottom: 8 }}>Compliance by document type (worst first)</h3>
         <div className="attention-list">
           {typeGroups.map((g) => {
             const t = typesById[g.key];

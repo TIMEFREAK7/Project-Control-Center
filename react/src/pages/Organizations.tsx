@@ -34,6 +34,7 @@ import {
 } from "../services/organizationsService";
 import type { PCCCompany, PCCClient, PCCProject, PCCStoreData } from "../types/pcc";
 import { fuzzyMatch } from "../utils/fuzzyMatch";
+import { RowMenu } from "../components/RowMenu";
 
 function CompanyForm({
   isNew,
@@ -216,12 +217,7 @@ function ClientCard({
           <button type="button" className="btn btn--ghost" title={"Create a project under " + company.name + " → " + client.name} onClick={onNewProject}>
             + New Project
           </button>
-          <button type="button" className="btn btn--ghost" onClick={onEdit}>
-            Edit
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={onToggleArchive}>
-            {client.archived ? "Unarchive" : "Archive"}
-          </button>
+          <RowMenu onEdit={onEdit} onDelete={onToggleArchive} deleteLabel={client.archived ? "Unarchive" : "Archive"} />
         </div>
       </div>
       {projects.length > 0 ? (
@@ -286,19 +282,14 @@ function CompanyCard({
           <span className="text-secondary" style={{ fontSize: "var(--text-12)", marginLeft: 8 }}>
             {activeClientCount} active client{activeClientCount === 1 ? "" : "s"}
             {clients.length !== activeClientCount ? ", " + (clients.length - activeClientCount) + " archived" : ""}
-            {company.archived ? " · ARCHIVED" : ""}
+            {company.archived ? " · Archived" : ""}
           </span>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <button type="button" className="btn btn--ghost" onClick={onAddClient}>
             + Add Client
           </button>
-          <button type="button" className="btn btn--ghost" onClick={onEditCompany}>
-            Edit
-          </button>
-          <button type="button" className="btn btn--ghost" onClick={onToggleCompanyArchive}>
-            {company.archived ? "Unarchive" : "Archive"}
-          </button>
+          <RowMenu onEdit={onEditCompany} onDelete={onToggleCompanyArchive} deleteLabel={company.archived ? "Unarchive" : "Archive"} />
         </div>
       </div>
 
@@ -317,7 +308,7 @@ function CompanyCard({
         <div style={{ marginTop: 12 }}>
           {visibleClients.length === 0 ? (
             <p className="text-secondary" style={{ fontSize: "var(--text-13)" }}>
-              No clients yet under this company. Click &#8220;+ Add Client&#8221; to add the first one.
+              No clients yet under this company.
             </p>
           ) : (
             visibleClients.map((c) => (
@@ -342,8 +333,8 @@ function UnassignedSection({ data }: { data: PCCStoreData }) {
   const unassigned = data.projects.filter((p) => !p.company_id && !p.archived);
   if (unassigned.length === 0) return null;
   return (
-    <div className="panel" style={{ marginBottom: 16 }}>
-      <h3 style={{ marginBottom: 8 }}>Projects Without a Company Assigned ({unassigned.length})</h3>
+    <div className="panel panel--flat" style={{ marginBottom: 16 }}>
+      <h3 style={{ marginBottom: 8 }}>Projects without a company ({unassigned.length})</h3>
       <p className="text-secondary" style={{ fontSize: "var(--text-13)", marginBottom: 12 }}>
         Assign these to a Company/Client from Portfolio's Edit Project form whenever convenient — nothing requires it.
       </p>
@@ -408,17 +399,7 @@ export default function OrganizationsPage() {
 
   return (
     <>
-      <h2 style={{ marginBottom: 8 }}>Companies &amp; Clients</h2>
-
-      <div className="panel" style={{ marginBottom: 16 }}>
-        <p className="text-secondary" style={{ margin: 0, fontSize: "var(--text-13)" }}>
-          The Company → Client → Project hierarchy that powers the global context selector (Dashboard and the shell
-          header). Companies and Clients are independent, permanent records — archiving one keeps its full history
-          (clients, projects, documents, everything) intact and searchable, it just drops out of active pickers. A
-          Client always belongs to exactly one Company, so the same client name under two different companies is
-          deliberately two separate records here.
-        </p>
-      </div>
+      <h2 style={{ marginBottom: 16 }}>Companies &amp; Clients</h2>
 
       {companyBeingEdited ? (
         <CompanyForm
@@ -448,7 +429,12 @@ export default function OrganizationsPage() {
       <div>
         {companies.length === 0 ? (
           <div className="panel empty-state">
-            {data.companies.length === 0 ? "No companies yet. Click “+ Add Company” to add the first one." : "No companies match this search."}
+            {data.companies.length === 0 ? "No companies yet." : "No companies match this search."}
+            {data.companies.length === 0 ? (
+              <button className="btn btn--ghost empty-state__action" onClick={() => setEditingCompanyId("new")}>
+                + Add Company
+              </button>
+            ) : null}
           </div>
         ) : (
           companies.map((c) => (

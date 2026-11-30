@@ -38,6 +38,8 @@ import {
 import type { FieldConfig, ActivityOption } from "../services/lessonsLearnedService";
 import type { PCCLessonLearned, PCCProject, PCCStoreData } from "../types/pcc";
 import { fuzzyMatch } from "../utils/fuzzyMatch";
+import { formatDate } from "../utils/localDate";
+import { RowMenu } from "../components/RowMenu";
 
 function FormField({ cfg, lesson }: { cfg: FieldConfig; lesson: PCCLessonLearned }) {
   const id = "lsnfield-" + cfg.key;
@@ -156,7 +158,7 @@ function LessonForm({
         </div>
 
         <div className="field">
-          <label htmlFor="lsnfield-activity_id">Linked Activity (optional)</label>
+          <label htmlFor="lsnfield-activity_id">Linked activity (optional)</label>
           <select id="lsnfield-activity_id" defaultValue={lesson.activity_id || ""} key={"activity-" + selectedProjectId}>
             {activityOptions.map((o) => (
               <option key={o.id} value={o.id}>
@@ -195,12 +197,12 @@ function LessonDetails({ l }: { l: PCCLessonLearned }) {
   const linkedActivity = l.activity_id ? data.activities.find((a) => a.id === l.activity_id) : null;
 
   const fields = [
-    { label: "CATEGORY", value: CATEGORY_LABELS[l.category || ""] },
-    { label: "IMPACT", value: IMPACT_LABELS[l.impact_type || ""] },
-    { label: "DATE IDENTIFIED", value: l.date_identified || "—" },
-    { label: "IDENTIFIED BY", value: l.identified_by || "—" },
-    { label: "WHAT HAPPENED", value: l.description || "—", wide: true },
-    { label: "RECOMMENDATION", value: l.recommendation || "—", wide: true },
+    { label: "Category", value: CATEGORY_LABELS[l.category || ""] },
+    { label: "Impact", value: IMPACT_LABELS[l.impact_type || ""] },
+    { label: "Date identified", value: l.date_identified ? formatDate(l.date_identified) : "—" },
+    { label: "Identified by", value: l.identified_by || "—" },
+    { label: "What happened", value: l.description || "—", wide: true },
+    { label: "Recommendation", value: l.recommendation || "—", wide: true },
   ];
 
   return (
@@ -219,8 +221,8 @@ function LessonDetails({ l }: { l: PCCLessonLearned }) {
           <div className="attention-item attention-item--clickable" onClick={() => navigateToMeeting(sourceMeeting.id)}>
             <span className="attention-item__icon attention-item__icon--info" />
             <div className="attention-item__body">
-              <div className="attention-item__text">{sourceMeeting.title + " (" + sourceMeeting.meeting_date + ")"}</div>
-              <div className="attention-item__meta">RAISED IN MEETING</div>
+              <div className="attention-item__text">{sourceMeeting.title + " (" + formatDate(sourceMeeting.meeting_date) + ")"}</div>
+              <div className="attention-item__meta">Raised in meeting</div>
             </div>
           </div>
         </div>
@@ -232,7 +234,7 @@ function LessonDetails({ l }: { l: PCCLessonLearned }) {
             <span className="attention-item__icon attention-item__icon--info" />
             <div className="attention-item__body">
               <div className="attention-item__text">{linkedActivity.name}</div>
-              <div className="attention-item__meta">LINKED ACTIVITY</div>
+              <div className="attention-item__meta">Linked activity</div>
             </div>
           </div>
         </div>
@@ -264,7 +266,7 @@ function LessonEntry({
         <div className="project-card__main">
           <div className="project-card__name">{l.title || "(untitled)"}</div>
           <div className="project-card__meta">
-            {projectName(projects, l.project_id) + " · " + CATEGORY_LABELS[l.category || ""] + (l.identified_by ? " · " + l.identified_by : "") + (l.date_identified ? " · " + l.date_identified : "")}
+            {projectName(projects, l.project_id) + " · " + CATEGORY_LABELS[l.category || ""] + (l.identified_by ? " · " + l.identified_by : "") + (l.date_identified ? " · " + formatDate(l.date_identified) : "")}
           </div>
         </div>
         <div style={{ display: "flex", gap: 6 }}>
@@ -274,15 +276,7 @@ function LessonEntry({
           <button className="btn btn--ghost" onClick={onToggleDetails}>
             {expanded ? "Hide" : "Details"}
           </button>
-          <button className="btn btn--ghost" onClick={onEdit}>
-            Edit
-          </button>
-          <button className="btn btn--ghost" onClick={onClone}>
-            Clone
-          </button>
-          <button className="btn btn--ghost" onClick={onDelete}>
-            Delete
-          </button>
+          <RowMenu onEdit={onEdit} onClone={onClone} onDelete={onDelete} />
         </div>
       </div>
       {expanded ? <LessonDetails l={l} /> : null}
@@ -438,8 +432,19 @@ export default function LessonsLearnedPage({
           {data.lessons_learned.length === 0
             ? projects.filter((p) => !p.archived).length === 0
               ? "Add a project in Portfolio first, then log lessons learned against it."
-              : "No lessons learned logged yet. Click “+ Add Lesson Learned” to log your first one."
+              : "No lessons learned logged yet."
             : "No lessons learned match this search/filter."}
+          {data.lessons_learned.length === 0 ? (
+            hasActiveProjects ? (
+              <button className="btn btn--ghost empty-state__action" onClick={handleAdd}>
+                + Add Lesson Learned
+              </button>
+            ) : (
+              <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("portfolio")}>
+                Go to Portfolio
+              </button>
+            )
+          ) : null}
         </div>
       ) : (
         <div className="project-list">

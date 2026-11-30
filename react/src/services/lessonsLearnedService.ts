@@ -36,9 +36,9 @@ export var FIELD_CONFIG: FieldConfig[] = [
   { key: "title", label: "Title", type: "text", required: true },
   { key: "category", label: "Category", type: "select", options: "LESSON_LEARNED_CATEGORIES", labels: CATEGORY_LABELS },
   { key: "impact_type", label: "Impact", type: "select", options: "LESSON_LEARNED_IMPACT_TYPES", labels: IMPACT_LABELS },
-  { key: "date_identified", label: "Date Identified", type: "date" },
-  { key: "identified_by", label: "Identified By", type: "text" },
-  { key: "description", label: "What Happened", type: "textarea" },
+  { key: "date_identified", label: "Date identified", type: "date" },
+  { key: "identified_by", label: "Identified by", type: "text" },
+  { key: "description", label: "What happened", type: "textarea" },
   { key: "recommendation", label: "Recommendation", type: "textarea" },
 ];
 

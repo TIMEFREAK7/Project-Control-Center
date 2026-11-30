@@ -2,7 +2,18 @@ import React, { useState } from "react";
 
 // Gate 7.5c: a register row's "⋯" menu (Edit / Clone / Delete), the markup Risks has used since
 // the Redesign. Each item closes the menu first, then acts. Omit onClone where a register has none.
-export function RowMenu({ onEdit, onClone, onDelete }: { onEdit: () => void; onClone?: () => void; onDelete: () => void }) {
+// deleteLabel (7.5e): records that archive instead of delete (Companies & Clients) rename the last item.
+export function RowMenu({
+  onEdit,
+  onClone,
+  onDelete,
+  deleteLabel,
+}: {
+  onEdit: () => void;
+  onClone?: () => void;
+  onDelete: () => void;
+  deleteLabel?: string;
+}) {
   const [open, setOpen] = useState(false);
   const act = (fn: () => void) => () => {
     setOpen(false);
@@ -26,7 +37,7 @@ export function RowMenu({ onEdit, onClone, onDelete }: { onEdit: () => void; onC
               </button>
             ) : null}
             <button className="card-menu__item" onClick={act(onDelete)}>
-              Delete
+              {deleteLabel || "Delete"}
             </button>
           </div>
         </React.Fragment>

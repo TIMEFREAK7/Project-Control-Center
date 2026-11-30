@@ -20,6 +20,7 @@ const path = require("path");
 const assert = require("assert");
 const { JSDOM } = require("jsdom");
 const FDBFactory = require("fake-indexeddb/lib/FDBFactory");
+const { openRowMenu } = require("./rowMenu");
 
 const INDEX_PATH = path.join(__dirname, "..", "index.html");
 
@@ -150,11 +151,11 @@ function setReactInputValue(win, el, value) {
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
 
-  await check("the list shows the new article with 'General (no project)' and no File Attached badge", () => {
+  await check("the list shows the new article with 'General (no project)' and no File attached badge", () => {
     var text = outlet().textContent;
     assert.ok(text.indexOf("Rebar Inspection Checklist") !== -1);
     assert.ok(text.indexOf("General (no project)") !== -1);
-    assert.ok(text.indexOf("File Attached") === -1, "no file was attached to this article");
+    assert.ok(text.indexOf("File attached") === -1, "no file was attached to this article");
   });
 
   var projectId;
@@ -226,10 +227,10 @@ function setReactInputValue(win, el, value) {
     detailsButtons[0].click();
     await flush();
     var text = outlet().textContent;
-    assert.ok(text.indexOf("BODY") !== -1);
+    assert.ok(text.indexOf("Body") !== -1);
   });
 
-  await check("directly seeding a blob for an existing article (bypassing FileReader, same precedent every file-upload-adjacent test in this suite follows) and updating its metadata shows a File Attached badge and an Open File action", async () => {
+  await check("directly seeding a blob for an existing article (bypassing FileReader, same precedent every file-upload-adjacent test in this suite follows) and updating its metadata shows a File attached badge and an Open File action", async () => {
     await win.PCC.blobStore.putBlob(articleId, "data:application/pdf;base64,JVBERi0xLjQK");
     win.PCC.store.update(function (d) {
       var a = d.knowledge_base_articles.find((x) => x.id === articleId);
@@ -241,7 +242,7 @@ function setReactInputValue(win, el, value) {
     await flush();
 
     var text = outlet().textContent;
-    assert.ok(text.indexOf("File Attached") !== -1, "expected a File Attached badge; got: " + text.slice(0, 300));
+    assert.ok(text.indexOf("File attached") !== -1, "expected a File attached badge; got: " + text.slice(0, 300));
 
     // A React page's local state (including expandedId) resets on every remount —
     // router.render() ALWAYS creates a fresh component instance for this route, even when
@@ -251,7 +252,7 @@ function setReactInputValue(win, el, value) {
     findButtonByText(dom, "Details").click();
     await flush();
     text = outlet().textContent;
-    assert.ok(text.indexOf("ATTACHED FILE") !== -1, "got: " + text.slice(0, 400));
+    assert.ok(text.indexOf("Attached file") !== -1, "got: " + text.slice(0, 400));
     assert.ok(text.indexOf("rebar-checklist.pdf") !== -1);
     // Redesign Gate 10: retrofitted onto .attention-list/.attention-item — the whole
     // row is the click target now, no separate "Open File" button.
@@ -263,6 +264,7 @@ function setReactInputValue(win, el, value) {
   });
 
   await check("Edit persists a title change", async () => {
+    await openRowMenu(outlet(), 0);
     var editButtons = Array.from(outlet().querySelectorAll("button")).filter((b) => b.textContent.trim() === "Edit");
     editButtons[0].click();
     await flush();
@@ -281,6 +283,7 @@ function setReactInputValue(win, el, value) {
   await check("'Delete' removes an article and its blob", async () => {
     var origConfirm = win.confirm;
     win.confirm = () => true;
+    await openRowMenu(outlet(), 0);
     var deleteButtons = Array.from(outlet().querySelectorAll("button")).filter((b) => b.textContent.trim() === "Delete");
     deleteButtons[0].click();
     win.confirm = origConfirm;

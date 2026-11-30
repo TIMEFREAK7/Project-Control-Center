@@ -4,7 +4,7 @@
 //   - window.PCC.ollama.isAvailable()/ask()/listModels() correctly report "unavailable"
 //     when window.PCC_ELECTRON isn't present (every non-Electron target: Android, a plain
 //     browser-opened index.html) -- same posture as dataMirror.js's Electron-only gating.
-//   - The Settings page's "AI Assistant (Ollama)" panel only renders when
+//   - The Settings page's "AI assistant (Ollama)" panel only renders when
 //     window.PCC_ELECTRON is present, and its fields/Test Connection button work end to
 //     end against a stubbed window.PCC_ELECTRON.
 //   - The Schedule page's "Summarize Schedule (AI)" menu item only appears when Ollama is
@@ -97,16 +97,16 @@ async function freshWindow() {
     await assert.rejects(() => win.PCC.ollama.listModels(), /only available in the Windows desktop app/i);
   });
 
-  await check("Settings page shows no 'AI Assistant (Ollama)' panel when window.PCC_ELECTRON isn't present", async () => {
+  await check("Settings page shows no 'AI assistant (Ollama)' panel when window.PCC_ELECTRON isn't present", async () => {
     const win = await freshWindow();
     win.PCC.router.go("settings");
     win.PCC.router.render();
     await flush();
     const headings = Array.from(win.document.querySelectorAll("h3")).map((h) => h.textContent);
-    assert.ok(headings.indexOf("AI Assistant (Ollama)") === -1, "the Ollama panel must not render outside Electron");
+    assert.ok(headings.indexOf("AI assistant (Ollama)") === -1, "the Ollama panel must not render outside Electron");
   });
 
-  await check("Settings page shows the 'AI Assistant (Ollama)' panel when window.PCC_ELECTRON IS present, and Test Connection surfaces the real model list", async () => {
+  await check("Settings page shows the 'AI assistant (Ollama)' panel when window.PCC_ELECTRON IS present, and Test Connection surfaces the real model list", async () => {
     const win = await freshWindow();
     let capturedHost;
     win.PCC_ELECTRON = {
@@ -120,7 +120,7 @@ async function freshWindow() {
     win.PCC.router.render();
     await flush();
     const headings = Array.from(win.document.querySelectorAll("h3")).map((h) => h.textContent);
-    assert.ok(headings.indexOf("AI Assistant (Ollama)") !== -1, "the Ollama panel should render under Electron");
+    assert.ok(headings.indexOf("AI assistant (Ollama)") !== -1, "the Ollama panel should render under Electron");
 
     const hostInput = findFieldByLabel(win, "Ollama server address");
     assert.ok(hostInput, "host field not found");
@@ -132,7 +132,7 @@ async function freshWindow() {
     await flush();
     assert.strictEqual(capturedHost, "http://localhost:11434");
     const toast = win.document.querySelector(".toast");
-    assert.ok(toast && toast.textContent.indexOf("2 model(s)") !== -1, "expected a success toast reporting 2 models, got: " + (toast && toast.textContent));
+    assert.ok(toast && toast.textContent.indexOf("2 models") !== -1, "expected a success toast reporting 2 models, got: " + (toast && toast.textContent));
   });
 
   await check("enabling Ollama and setting host/model in Settings persists to the store", async () => {

@@ -209,7 +209,7 @@ function setReactSelectValue(win, el, value) {
     await flush();
     assert.strictEqual(S.get().settings.time_zone, "America/New_York");
     assert.strictEqual(titleBlockDate(), "2026-09-23", "title bar should update immediately");
-    assert.ok(doc.getElementById("page-outlet").textContent.indexOf("Today: 2026-09-23") !== -1, "preview line should show the new today");
+    assert.ok(doc.getElementById("page-outlet").textContent.indexOf("Today: " + win.PCC.dates.formatDate("2026-09-23")) !== -1, "preview line should show the new today");
     setReactSelectValue(win, doc.getElementById("settingsfield-time_zone"), "");
     await flush();
     assert.strictEqual(S.get().settings.time_zone, "");

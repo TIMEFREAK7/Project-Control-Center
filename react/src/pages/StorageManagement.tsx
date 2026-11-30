@@ -24,7 +24,7 @@ import type { StorageBreakdownEntry, StorageProjectEntry } from "../types/pcc";
 
 function KpiCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="panel kpi-card">
+    <div className="kpi-card">
       <div className="kpi-card__label">{label}</div>
       <div className="kpi-card__value">{value}</div>
       {sub ? (
@@ -46,7 +46,7 @@ function BreakdownPanel<T extends { count: number; bytes: number }>({
   labelFor: (row: T) => string;
 }) {
   return (
-    <div className="panel" style={{ marginTop: "var(--space-4)" }}>
+    <div className="panel panel--flat" style={{ marginTop: "var(--space-4)" }}>
       <h3 style={{ marginBottom: "var(--space-3)" }}>{heading}</h3>
       {rows.length === 0 ? (
         <p className="text-secondary" style={{ fontSize: "var(--text-sm)" }}>
@@ -55,7 +55,7 @@ function BreakdownPanel<T extends { count: number; bytes: number }>({
       ) : (
         <div className="project-list">
           {rows.map((row, i) => (
-            <div key={i} className="detail-card" style={{ display: "flex", justifyContent: "space-between", marginBottom: "var(--space-2)" }}>
+            <div key={i} className="detail-card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 var(--space-2)", marginBottom: "var(--space-2)" }}>
               <span>{labelFor(row)}</span>
               <span className="text-secondary" style={{ fontSize: "var(--text-13)" }}>
                 {row.count} file{row.count === 1 ? "" : "s"} · {formatBytes(row.bytes)}
@@ -74,7 +74,7 @@ function AppDataPanel() {
   const { measure, otherChars, fit } = getAppDataUsage();
   const top = measure.collections.filter((c) => c.chars > 2).slice(0, 10);
   const row = (label: React.ReactNode, chars: number, key: string) => (
-    <div key={key} className="detail-card" style={{ display: "flex", justifyContent: "space-between", marginBottom: "var(--space-2)" }}>
+    <div key={key} className="detail-card" style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0 var(--space-2)", marginBottom: "var(--space-2)" }}>
       <span>{label}</span>
       <span className="text-secondary" style={{ fontSize: "var(--text-13)" }}>
         {chars.toLocaleString()} characters
@@ -82,7 +82,7 @@ function AppDataPanel() {
     </div>
   );
   return (
-    <div className="panel" style={{ marginTop: "var(--space-4)" }}>
+    <div className="panel panel--flat" style={{ marginTop: "var(--space-4)" }}>
       <h3 style={{ marginBottom: "var(--space-3)" }}>App data</h3>
       <meter
         min={0}
@@ -157,32 +157,24 @@ export default function StorageManagementPage() {
         Storage Management
       </h2>
 
-      <div className="panel focus-mode-hide" style={{ marginBottom: "var(--space-4)" }}>
-        <p className="text-secondary" style={{ margin: 0, fontSize: "var(--text-13)" }}>
-          How much space PCC is using across every document, photo, vendor file, knowledge base attachment, and schedule
-          import — plus a Scan Storage tool that finds files with no matching record, or records with no matching file.
-          Scanning never deletes anything automatically; you decide what to do with each finding.
-        </p>
-      </div>
-
       <div className="kpi-grid">
-        <KpiCard label="Total Storage Used" value={formatBytes(summary.totalBytes)} sub={`${summary.totalCount} file${summary.totalCount === 1 ? "" : "s"}`} />
-        <KpiCard label="In Trash" value={formatBytes(summary.trashedBytes)} sub={`${summary.trashedCount} file${summary.trashedCount === 1 ? "" : "s"}`} />
-        <KpiCard label="Possible Duplicates" value={formatBytes(summary.duplicateBytes)} sub={`${summary.duplicateCount} file${summary.duplicateCount === 1 ? "" : "s"}`} />
+        <KpiCard label="Total storage used" value={formatBytes(summary.totalBytes)} sub={`${summary.totalCount} file${summary.totalCount === 1 ? "" : "s"}`} />
+        <KpiCard label="In trash" value={formatBytes(summary.trashedBytes)} sub={`${summary.trashedCount} file${summary.trashedCount === 1 ? "" : "s"}`} />
+        <KpiCard label="Possible duplicates" value={formatBytes(summary.duplicateBytes)} sub={`${summary.duplicateCount} file${summary.duplicateCount === 1 ? "" : "s"}`} />
       </div>
 
       <AppDataPanel />
 
-      <BreakdownPanel heading="By Type" rows={bySourceRows} labelFor={(row) => row.label} />
+      <BreakdownPanel heading="By type" rows={bySourceRows} labelFor={(row) => row.label} />
       <BreakdownPanel
-        heading="By Project"
+        heading="By project"
         rows={byProjectRows}
         labelFor={(row) => (row.projectId === "__unassigned__" ? "Unassigned" : projectName(data, row.projectId))}
       />
 
       {summary.largestFiles.length > 0 ? (
-        <div className="panel" style={{ marginTop: "var(--space-4)" }}>
-          <h3 style={{ marginBottom: "var(--space-3)" }}>Largest Files</h3>
+        <div className="panel panel--flat" style={{ marginTop: "var(--space-4)" }}>
+          <h3 style={{ marginBottom: "var(--space-3)" }}>Largest files</h3>
           <div className="project-list">
             {summary.largestFiles.map((r) => (
               <div key={r.id} className="detail-card" style={{ marginBottom: "var(--space-2)" }}>
@@ -197,8 +189,8 @@ export default function StorageManagementPage() {
         </div>
       ) : null}
 
-      <div className="panel" style={{ marginTop: "var(--space-4)" }}>
-        <h3 style={{ marginBottom: "var(--space-3)" }}>Storage Integrity</h3>
+      <div className="panel panel--flat" style={{ marginTop: "var(--space-4)" }}>
+        <h3 style={{ marginBottom: "var(--space-3)" }}>Storage integrity</h3>
         <button className="btn btn--primary" disabled={scanning} onClick={handleScan}>
           {scanning ? "Scanning…" : "Scan Storage"}
         </button>
@@ -210,7 +202,7 @@ export default function StorageManagementPage() {
         {scanResult ? (
           <>
             <h4 style={{ marginTop: "var(--space-4)", marginBottom: "var(--space-2)" }}>
-              Orphan Files ({scanResult.orphanBlobs.length}) — stored but no record references them
+              Orphan files ({scanResult.orphanBlobs.length}) — stored but no record references them
             </h4>
             {scanResult.orphanBlobs.length === 0 ? (
               <p className="text-secondary" style={{ fontSize: "var(--text-sm)" }}>
@@ -236,7 +228,7 @@ export default function StorageManagementPage() {
             )}
 
             <h4 style={{ marginTop: "var(--space-4)", marginBottom: "var(--space-2)" }}>
-              Records With a Missing File ({scanResult.missingBlobRecords.length})
+              Records with a missing file ({scanResult.missingBlobRecords.length})
             </h4>
             {scanResult.missingBlobRecords.length === 0 ? (
               <p className="text-secondary" style={{ fontSize: "var(--text-sm)" }}>

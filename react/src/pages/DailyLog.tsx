@@ -43,6 +43,8 @@ import {
 import type { FieldConfig, ActivityOption } from "../services/dailyLogService";
 import type { PCCDailyLog, PCCDailyLogPhoto, PCCProject, PCCStoreData } from "../types/pcc";
 import { fuzzyMatch } from "../utils/fuzzyMatch";
+import { formatDate } from "../utils/localDate";
+import { RowMenu } from "../components/RowMenu";
 
 function DailyLogForm({
   isNew,
@@ -89,7 +91,7 @@ function DailyLogForm({
       if (duplicate) {
         setErrorText(
           "A daily log already exists for this project on " +
-            values.log_date +
+            formatDate(values.log_date) +
             '. Click "' +
             (isNew ? "Add Log" : "Save Changes") +
             '" again to add another entry anyway.'
@@ -133,7 +135,7 @@ function DailyLogForm({
         </div>
 
         <div className="field">
-          <label htmlFor="dlfield-activity_id">Linked Activity (optional)</label>
+          <label htmlFor="dlfield-activity_id">Linked activity (optional)</label>
           <select id="dlfield-activity_id" key={selectedProjectId} defaultValue={log.activity_id || ""}>
             <option value="">(none)</option>
             {activityOptions.map((a) => (
@@ -272,7 +274,7 @@ function PhotosSection({ log, onChanged }: { log: PCCDailyLog; onChanged: () => 
       if (anyFailed) {
         window.PCC.notify("Some photos couldn't be saved. Check available storage and try again.", "error");
       } else if (anyLarge) {
-        window.PCC.notify("Photo(s) added. One or more were quite large — the export file will be bigger accordingly.", "info");
+        window.PCC.notify((files.length === 1 ? "Photo added. It was" : files.length + " photos added. One or more were") + " quite large — the export file will be bigger accordingly.", "info");
       } else {
         window.PCC.notify(files.length === 1 ? "Photo added." : files.length + " photos added.", "success");
       }
@@ -283,7 +285,7 @@ function PhotosSection({ log, onChanged }: { log: PCCDailyLog; onChanged: () => 
   return (
     <div style={{ marginTop: 14, paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
       <p className="detail-item__label" style={{ marginBottom: 8 }}>
-        PHOTOS ({log.photos.length})
+        Photos ({log.photos.length})
       </p>
       {log.photos.length === 0 ? (
         <p className="text-secondary" style={{ fontSize: "var(--text-13)", margin: "0 0 8px" }}>
@@ -338,7 +340,7 @@ function CreateDelayForm({
       <form onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="field">
-            <label htmlFor="dailylogdelay-category">Delay Category</label>
+            <label htmlFor="dailylogdelay-category">Delay category</label>
             <select id="dailylogdelay-category" defaultValue="other">
               {window.PCC.store.DELAY_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -348,7 +350,7 @@ function CreateDelayForm({
             </select>
           </div>
           <div className="field">
-            <label htmlFor="dailylogdelay-days">Estimated Impact (days)</label>
+            <label htmlFor="dailylogdelay-days">Estimated impact (days)</label>
             <input type="number" id="dailylogdelay-days" defaultValue="" />
           </div>
         </div>
@@ -385,7 +387,7 @@ function DailyLogDelaysSection({
   return (
     <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--divider)" }}>
       <p className="detail-item__label" style={{ marginBottom: 8 }}>
-        DELAYS ({delaysForLog.length})
+        Delays ({delaysForLog.length})
       </p>
       <button className="btn btn--ghost" style={{ marginBottom: 8 }} onClick={() => setCreatingDelay(true)}>
         + Log Delay
@@ -421,7 +423,7 @@ function DailyLogDelaysSection({
                   <div className="attention-item__text">{r.description || "(untitled delay)"}</div>
                   <div className="attention-item__meta">
                     {(DAILY_LOG_DELAY_CATEGORY_LABELS[r.delay_category || ""] || r.delay_category) +
-                      (r.activity_id ? "" : " · Schedule Impact Not Yet Assessed")}
+                      (r.activity_id ? "" : " · Schedule impact not yet assessed")}
                   </div>
                 </div>
               </div>
@@ -444,7 +446,7 @@ function LogDetails({ log, data, onChanged }: { log: PCCDailyLog; data: PCCStore
           const value = rawValue && rawValue.trim() ? rawValue : "—";
           return (
             <div key={cfg.key} style={cfg.type === "textarea" ? { gridColumn: "1 / -1" } : undefined}>
-              <span className="detail-item__label">{cfg.label.toUpperCase()}</span>
+              <span className="detail-item__label">{cfg.label}</span>
               <span className="detail-item__value">{value}</span>
             </div>
           );
@@ -460,7 +462,7 @@ function LogDetails({ log, data, onChanged }: { log: PCCDailyLog; data: PCCStore
             <span className="attention-item__icon attention-item__icon--info" />
             <div className="attention-item__body">
               <div className="attention-item__text">{linkedActivity.name}</div>
-              <div className="attention-item__meta">LINKED ACTIVITY</div>
+              <div className="attention-item__meta">Linked activity</div>
             </div>
           </div>
         </div>
@@ -499,7 +501,7 @@ function LogEntry({
       <div className="project-card">
         <div className="project-card__main">
           <div className="project-card__name">
-            {log.log_date} · {pName}
+            {formatDate(log.log_date)} · {pName}
           </div>
           <div className="project-card__meta">
             {log.activities ? log.activities.slice(0, 90) + (log.activities.length > 90 ? "…" : "") : "No activities logged"}
@@ -521,15 +523,7 @@ function LogEntry({
           <button className="btn btn--ghost" onClick={onToggleDetails}>
             {expanded ? "Hide" : "Details"}
           </button>
-          <button className="btn btn--ghost" onClick={onEdit}>
-            Edit
-          </button>
-          <button className="btn btn--ghost" onClick={onClone}>
-            Clone
-          </button>
-          <button className="btn btn--ghost" onClick={onDelete}>
-            Delete
-          </button>
+          <RowMenu onEdit={onEdit} onClone={onClone} onDelete={onDelete} />
         </div>
       </div>
       {expanded ? <LogDetails log={log} data={data} onChanged={onChanged} /> : null}
@@ -603,11 +597,7 @@ export default function DailyLogPage({
 
   return (
     <>
-      <h2 style={{ marginBottom: 4 }}>Daily Log</h2>
-      <p className="text-secondary" style={{ marginTop: 0, marginBottom: 16 }}>
-        Weather, manpower, equipment, visitors, deliveries, activities, safety, and incidents — one entry per project per day. Open an
-        entry's Details to attach photos.
-      </p>
+      <h2 style={{ marginBottom: 16 }}>Daily Log</h2>
 
       {logBeingEdited ? (
         <DailyLogForm
@@ -661,8 +651,25 @@ export default function DailyLogPage({
             {data.daily_logs.length === 0
               ? projects.length === 0
                 ? "Add a project in Portfolio first, then start logging daily site activity here."
-                : "No daily logs yet. Click “+ Add Daily Log” to start."
+                : "No daily logs yet."
               : "No logs match this search/filter."}
+            {data.daily_logs.length === 0 ? (
+              projects.length === 0 ? (
+                <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("portfolio")}>
+                  Go to Portfolio
+                </button>
+              ) : (
+                <button
+                  className="btn btn--ghost empty-state__action"
+                  onClick={() => {
+                    setPendingPrefill(null);
+                    setEditingId("new");
+                  }}
+                >
+                  + Add Daily Log
+                </button>
+              )
+            ) : null}
           </div>
         ) : (
           <div className="project-list">

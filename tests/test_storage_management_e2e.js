@@ -79,34 +79,33 @@ function findButtonByText(win, text) {
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
 
-  await check("navigating to Storage Management renders the heading, info panel, and summary cards", () => {
+  await check("navigating to Storage Management renders the heading and summary cards", () => {
     win.PCC.router.go("storageManagement");
     win.PCC.router.render();
     var text = outlet().textContent;
     assert.ok(text.indexOf("Storage Management") !== -1);
-    assert.ok(text.indexOf("Scan Storage tool") !== -1, "expected the info panel copy");
-    assert.ok(text.indexOf("Total Storage Used") !== -1);
-    assert.ok(text.indexOf("In Trash") !== -1);
-    assert.ok(text.indexOf("Possible Duplicates") !== -1);
+    assert.ok(text.indexOf("Total storage used") !== -1);
+    assert.ok(text.indexOf("In trash") !== -1);
+    assert.ok(text.indexOf("Possible duplicates") !== -1);
     assert.ok(text.indexOf("120.6 KB") !== -1, "expected the seeded document's size formatted, got: " + text.slice(0, 800));
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
 
-  await check("the By Type and By Project breakdown tables list the seeded document", () => {
+  await check("the By type and By project breakdown tables list the seeded document", () => {
     var text = outlet().textContent;
-    assert.ok(text.indexOf("By Type") !== -1);
+    assert.ok(text.indexOf("By type") !== -1);
     assert.ok(text.indexOf("Documents") !== -1);
-    assert.ok(text.indexOf("By Project") !== -1);
+    assert.ok(text.indexOf("By project") !== -1);
     assert.ok(text.indexOf("Storage Test Project") !== -1);
   });
 
-  await check("the Largest Files panel lists the seeded document with its project and size", () => {
+  await check("the Largest files panel lists the seeded document with its project and size", () => {
     var text = outlet().textContent;
-    assert.ok(text.indexOf("Largest Files") !== -1);
+    assert.ok(text.indexOf("Largest files") !== -1);
     assert.ok(text.indexOf("spec.pdf") !== -1);
   });
 
-  await check("a document with no project is bucketed under Unassigned in By Project", async () => {
+  await check("a document with no project is bucketed under Unassigned in By project", async () => {
     let noProjectDocId;
     win.PCC.store.update(function (data) {
       var doc = win.PCC.store.newDocument({ project_id: "", filename: "no-project.pdf" });
@@ -128,7 +127,7 @@ function findButtonByText(win, text) {
     findButtonByText(win, "Scan Storage").click();
     await flush();
     var text = outlet().textContent;
-    assert.ok(/Orphan Files \(0\)/.test(text), "expected 0 orphans, got: " + text.slice(0, 1200));
+    assert.ok(/Orphan files \(0\)/.test(text), "expected 0 orphans, got: " + text.slice(0, 1200));
     assert.ok(text.indexOf("None found — every stored file has a matching record.") !== -1);
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
@@ -140,7 +139,7 @@ function findButtonByText(win, text) {
     findButtonByText(win, "Scan Storage").click();
     await flush();
     var text = outlet().textContent;
-    assert.ok(/Orphan Files \(1\)/.test(text), "expected 1 orphan, got: " + text.slice(0, 1200));
+    assert.ok(/Orphan files \(1\)/.test(text), "expected 1 orphan, got: " + text.slice(0, 1200));
     assert.ok(text.indexOf(orphanBlobId) !== -1, "expected the orphan blob's id to be shown");
     assert.ok(findButtonByText(win, "Delete Orphan File"), "expected a Delete Orphan File button");
   });
@@ -158,7 +157,7 @@ function findButtonByText(win, text) {
     findButtonByText(win, "Scan Storage").click();
     await flush();
     var text = outlet().textContent;
-    assert.ok(text.indexOf("Records With a Missing File (1)") !== -1, "expected 1 missing-blob record, got: " + text.slice(0, 1500));
+    assert.ok(text.indexOf("Records with a missing file (1)") !== -1, "expected 1 missing-blob record, got: " + text.slice(0, 1500));
     assert.ok(text.indexOf("missing-file.pdf") !== -1);
     assert.ok(text.indexOf("review and decide whether to remove the record or re-upload it") !== -1);
     assert.ok(!findButtonByText(win, "Delete Orphan File Missing"), "sanity check: no delete action attached to missing-blob records");
@@ -173,11 +172,11 @@ function findButtonByText(win, text) {
     win.PCC.router.render();
     findButtonByText(win, "Scan Storage").click();
     await flush();
-    assert.ok(/Orphan Files \(1\)/.test(outlet().textContent));
+    assert.ok(/Orphan files \(1\)/.test(outlet().textContent));
     findButtonByText(win, "Delete Orphan File").click();
     await flush();
     var text = outlet().textContent;
-    assert.ok(/Orphan Files \(0\)/.test(text), "expected the orphan to be gone after deletion, got: " + text.slice(0, 1200));
+    assert.ok(/Orphan files \(0\)/.test(text), "expected the orphan to be gone after deletion, got: " + text.slice(0, 1200));
     var blob = await win.PCC.blobStore.getBlob(orphanBlobId);
     assert.ok(!blob, "the orphan blob must actually be deleted from IndexedDB");
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
@@ -188,7 +187,7 @@ function findButtonByText(win, text) {
     win.PCC.router.render();
     findButtonByText(win, "Scan Storage").click();
     await flush();
-    assert.ok(/Orphan Files \(1\)/.test(outlet().textContent));
+    assert.ok(/Orphan files \(1\)/.test(outlet().textContent));
     win.confirm = () => false;
     findButtonByText(win, "Delete Orphan File").click();
     await flush();
@@ -196,7 +195,7 @@ function findButtonByText(win, text) {
     assert.ok(blob, "declining the confirmation must leave the orphan blob in place");
   });
 
-  await check("a trashed document's size is excluded from the active total and shown under 'In Trash' instead", () => {
+  await check("a trashed document's size is excluded from the active total and shown under 'In trash' instead", () => {
     win.PCC.store.update(function (data) {
       var doc = data.documents.find(function (d) { return d.id === docId; });
       doc.trashed_at = new Date().toISOString();
