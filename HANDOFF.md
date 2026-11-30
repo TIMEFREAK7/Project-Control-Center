@@ -9,7 +9,9 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
 
 - `main` has every gate through 7.5f; Gate 7.5 is complete (Aditya approved the look; zip
   `scratch/pcc-7.5f-zip/Project-Control-Center-2026-11-30-7.5f.zip`, verified from a fresh
-  extraction in Chromium). Branch `gate-7.6` is cut from `main`, no changes yet. Schema **67**.
+  extraction in Chromium). Branch `gate-7.6` is cut from `main`; its only commits so far are tooling
+  (not pushed): a PreToolUse hook (`.claude/hooks/block-index-html.js`) that blocks Claude's
+  Edit/Write on the built `index.html`. Not yet seen firing in a live chat. Schema **67**.
   146 test files
   (`cd tests && npm test`), green in UTC and IST. Windows installer builds natively on this PC
   (1.10.0 last built).
