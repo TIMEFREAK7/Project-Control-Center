@@ -281,6 +281,7 @@ function findButtonsByTextPrefix(dom, prefix) {
   });
 
   await check("uploading a new revision increments revision_number and keeps the same document_group_id", async () => {
+    await openRowMenu(outlet(), 0);
     findButtonByText(dom, "New Revision").click();
     await flush();
     var data = win.PCC.store.get();

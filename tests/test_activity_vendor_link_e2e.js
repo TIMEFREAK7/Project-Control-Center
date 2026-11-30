@@ -156,7 +156,7 @@ function setReactSelectValue(win, el, value) {
     var text = outlet().textContent;
     assert.ok(text.indexOf("Transformer Installation") !== -1);
     assert.ok(text.indexOf("Vendor Link Test Project") !== -1);
-    assert.ok(text.indexOf("1 activity assigned across 1 project(s)") !== -1, "got: " + text.match(/\d+ activit\w+ assigned across \d+ project\(s\)/));
+    assert.ok(text.indexOf("1 activity assigned across 1 project") !== -1, "got: " + text.match(/\d+ activit\w+ assigned across \d+ projects?/));
     var badges = Array.from(outlet().querySelectorAll(".status-badge")).map((b) => b.textContent.trim());
     assert.ok(
       badges.some((t) => ["On Track", "Critical", "Near-Critical"].indexOf(t) !== -1),
@@ -172,7 +172,7 @@ function setReactSelectValue(win, el, value) {
     await flush();
 
     var text = outlet().textContent;
-    assert.ok(text.indexOf("No Schedule activities are currently assigned to this vendor") !== -1);
+    assert.ok(text.indexOf("No Schedule activities are assigned to this vendor") !== -1);
     assert.ok(text.indexOf("Transformer Installation") === -1);
   });
 
@@ -211,7 +211,7 @@ function setReactSelectValue(win, el, value) {
     win.PCC.router.go("vendors");
     findButtonByText(dom, "Activities").click();
     await flush();
-    assert.ok(outlet().textContent.indexOf("No Schedule activities are currently assigned to this vendor") !== -1);
+    assert.ok(outlet().textContent.indexOf("No Schedule activities are assigned to this vendor") !== -1);
   });
 
   await check("this gate writes nothing back beyond the deliberate vendor_id edits above — record counts unchanged", () => {

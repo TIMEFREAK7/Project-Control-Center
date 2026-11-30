@@ -7,16 +7,17 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
 
 ## Current state (2026-11-30)
 
-- `main` has every gate through 7.5e (Aditya approved the look; zip
-  `scratch/pcc-7.5e-zip/Project-Control-Center-2026-11-30-7.5e.zip`, verified from a fresh
-  extraction in Chromium). Branch `gate-7.5f` is cut from `main`, no changes yet. Schema **67**.
-  145 test files
+- `main` has every gate through 7.5f; Gate 7.5 is complete (Aditya approved the look; zip
+  `scratch/pcc-7.5f-zip/Project-Control-Center-2026-11-30-7.5f.zip`, verified from a fresh
+  extraction in Chromium). Branch `gate-7.6` is cut from `main`, no changes yet. Schema **67**.
+  146 test files
   (`cd tests && npm test`), green in UTC and IST. Windows installer builds natively on this PC
   (1.10.0 last built).
-- Next in `DEFERRED_ROADMAP.md`: Gate 7.5f (Vendor Profile, split out of 7.5e), then 7.6
-  (conditional) and 7.7. Features track: 1.1.
+- Next in `DEFERRED_ROADMAP.md`: Gate 7.6 (in-app confirm dialogs; conditional, decide the
+  cost with Aditya first), then 7.7 (printed reports). Features track: 1.1.
 - Waiting on Aditya: Gate 0.1 (phone check of At a Glance 1.9 + predictive back) and the real
-  Storage Management → App data reading (decides Gate 6.2).
+  Storage Management → App data reading (decides Gate 6.2). Aditya will take the storage
+  reading once the next Windows .exe is built (end of Phase 7), from that installed app.
 - Docs layout since Gate 6.3: `CLAUDE.md` = rules (10.5 KB); `docs/GOTCHAS.md` = the old
   CLAUDE.md, unedited; `docs/BUILD_HISTORY.md` = README's old history; `docs/HANDOFF_ARCHIVE.md`
   = this file's sessions before 2026-11-11; `README.md` = short user guide (ships in the zip).
@@ -42,6 +43,24 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
 - Open small items: Dashboard's own 7 phone filters stack (Portfolio's `.filter-fold` would fix
   it); Executive Center's "INR 42,00,00,000" wraps in its KPI tile; title still truncates for
   the 4 longest page names at 360 px.
+
+## 2026-11-30 — Gate 7.5f: Vendor Profile page pass
+
+- The profile that opens from View Profile (`Vendors.tsx` `OverviewTab` … `ActivitiesTab`).
+- Rows: Projects / Contacts / Performance → `RowMenu` (Edit / Remove via `deleteLabel`).
+  Documents: View / Download visible, History only with >1 revision, New Revision / Delete in
+  "⋯" (`RowMenu` gained `editLabel`). Meetings / RFI / Risks keep View + Unlink.
+- Copy: Overview's `Row` no longer upper-cases labels; "Delay analysis" + stats, "Overall
+  rating", "Document lookahead", "Assigned activities", 11 form labels, "(expired)". Dates via
+  `formatDate` in 10 places; plurals via `plural()`; empty tabs offer their action (Notes
+  points to its box). Overview and tab summaries `.panel--flat`.
+- **Layout bug (pre-existing):** Documents tab scrolled sideways at 412 px; rows now wrap.
+- Tests: new `test_vendor_profile_phase7.js` (2/21 old, 21/21 new). 5 older tests updated via
+  `scratch/pcc-7.5f/patch-tests.js` (labels, plurals, `formatDate`, New Revision behind
+  `openRowMenu`). Shots: `scratch/pcc-7.5f/vp-shots.js` (seeded vendor, 11 tabs; `ONLY=tab`),
+  44 shots, 0 errors, 0 contrast failures, no sideways scroll. Sheets: `scratch/pcc-7.5f/sheets/`.
+- Left: tab names; "Near-Critical"/"On Track" badges; Risks tab shows raw type/status words.
+- `styles.css` untouched; mirror unaffected.
 
 ## 2026-11-30 — Gate 7.5e: Documents and system page pass
 

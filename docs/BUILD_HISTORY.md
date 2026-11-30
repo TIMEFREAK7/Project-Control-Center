@@ -6942,3 +6942,18 @@ Vendor Profile moved to its own gate, 7.5f.
 
 **Not in this gate.** Vendor Profile (7.5f); the Documents preview panel's buttons; Document Types
 keeps "Deactivate" visible beside the "⋯".
+
+## Gate 7.5f: Vendor Profile (2026-11-30)
+
+**What changed for Aditya.** The vendor profile (the screen that opens from View Profile) now
+follows the same rules as the rest of the app. Projects, Contacts and Performance rows keep a
+"⋯" menu for Edit and Remove. Document rows keep View / Download, show History only when there
+are older revisions, and put New Revision and Delete in "⋯". Overview's labels read normally
+("Vendor code", "GST number") instead of all capitals. Dates across the tabs read like the rest
+of the app, empty tabs offer the button that fills them, counts read "2 projects", and Overview
+is no longer a box. On a phone, the Documents tab no longer scrolls sideways.
+
+**Decided along the way (Aditya).** Vendor Profile got its own gate, split from 7.5e. This
+closes Gate 7.5.
+
+**Not in this gate.** Tab names; the Risks tab still shows raw type and status words.

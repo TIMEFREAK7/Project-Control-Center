@@ -96,6 +96,7 @@ import type {
 } from "../types/pcc";
 import { formatDate, formatDateTime } from "../utils/localDate";
 import { RowMenu } from "../components/RowMenu";
+import { plural } from "../utils/plural";
 
 function statusBadgeClass(status: string | undefined): string {
   if (status === "preferred") return "status-badge status-badge--on_track";
@@ -503,7 +504,7 @@ function OverviewTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData }
     return (
       <div>
         <p className="text-secondary" style={{ fontSize: "var(--text-xs)", marginBottom: 2 }}>
-          {label.toUpperCase()}
+          {label}
         </p>
         <p style={{ margin: 0 }}>{value || "—"}</p>
       </div>
@@ -520,18 +521,18 @@ function OverviewTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData }
   const delayStats = computeVendorDelayStats(vendor, data);
 
   return (
-    <div className="panel">
+    <div className="panel panel--flat">
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "var(--space-4)" }}>
-        <Row label="Vendor Code" value={vendor.vendor_code} />
-        <Row label="Company Name" value={vendor.company_name} />
+        <Row label="Vendor code" value={vendor.vendor_code} />
+        <Row label="Company name" value={vendor.company_name} />
         <Row label="Category" value={vendor.category} />
-        <Row label="Trade / Discipline" value={vendor.trade_discipline} />
-        <Row label="GST Number" value={vendor.gst_number} />
-        <Row label="PAN Number" value={vendor.pan_number} />
-        <Row label="Registration Number" value={vendor.registration_number} />
+        <Row label="Trade / discipline" value={vendor.trade_discipline} />
+        <Row label="GST number" value={vendor.gst_number} />
+        <Row label="PAN number" value={vendor.pan_number} />
+        <Row label="Registration number" value={vendor.registration_number} />
         <Row label="Website" value={vendor.website} />
         <Row label="Address" value={[vendor.office_address, vendor.city, vendor.state, vendor.country, vendor.postal_code].filter(Boolean).join(", ")} />
-        <Row label="Next Follow-up Date" value={vendor.next_follow_up_date} />
+        <Row label="Next follow-up date" value={vendor.next_follow_up_date ? formatDate(vendor.next_follow_up_date) : undefined} />
       </div>
 
       {vendor.notes ? <p style={{ marginTop: "var(--space-4)", whiteSpace: "pre-wrap" }}>{vendor.notes}</p> : null}
@@ -548,14 +549,14 @@ function OverviewTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData }
       {delayStats.totalEvents > 0 ? (
         <>
           <p className="text-secondary" style={{ fontSize: "var(--text-xs)", fontWeight: 600, letterSpacing: "0.4px", margin: "var(--space-4) 0 var(--space-2)" }}>
-            DELAY ANALYSIS
+            Delay analysis
           </p>
           <div style={{ display: "flex", gap: "var(--space-5)", flexWrap: "wrap" }}>
-            <Stat label="Delay Events" count={delayStats.totalEvents} />
-            <Stat label="Open Delays" count={delayStats.openCount} />
+            <Stat label="Delay events" count={delayStats.totalEvents} />
+            <Stat label="Open delays" count={delayStats.openCount} />
             <Stat label="Critical" count={delayStats.criticalCount} />
-            <Stat label="Total Delay Days" count={delayStats.totalDelayDays} />
-            <Stat label="Recovery Actions" count={delayStats.recoveryActionsCount} />
+            <Stat label="Total delay days" count={delayStats.totalDelayDays} />
+            <Stat label="Recovery actions" count={delayStats.recoveryActionsCount} />
           </div>
           {delayStats.repeatedCauses.length > 0 ? (
             <p className="text-secondary" style={{ fontSize: "var(--text-12)", marginTop: "var(--space-2)" }}>
@@ -607,15 +608,15 @@ function ProjectLinkForm({ isNew, link, vendor, data, onCancel, onSaved }: Proje
           </select>
         </div>
         <div className="form-grid">
-          <Field cfg={{ key: "role", label: "Vendor Role", type: "text" }} record={link} idPrefix="vplfield-" />
+          <Field cfg={{ key: "role", label: "Vendor role", type: "text" }} record={link} idPrefix="vplfield-" />
           <Field
-            cfg={{ key: "contract_status", label: "Contract Status", type: "select", options: window.PCC.store.VENDOR_PROJECT_CONTRACT_STATUSES, labels: CONTRACT_STATUS_LABELS }}
+            cfg={{ key: "contract_status", label: "Contract status", type: "select", options: window.PCC.store.VENDOR_PROJECT_CONTRACT_STATUSES, labels: CONTRACT_STATUS_LABELS }}
             record={link}
             idPrefix="vplfield-"
           />
         </div>
         <div className="field">
-          <label htmlFor="vplfield-scope_of_work">Scope of Work</label>
+          <label htmlFor="vplfield-scope_of_work">Scope of work</label>
           <textarea id="vplfield-scope_of_work" rows={2} defaultValue={link.scope_of_work || ""} />
         </div>
         <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-3)" }}>
@@ -663,7 +664,18 @@ function ProjectsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCC
       ) : null}
 
       {links.length === 0 ? (
-        <div className="panel empty-state">No projects linked yet.</div>
+        <div className="panel empty-state">
+          No projects linked yet.
+          {data.projects.some((p) => !p.archived) ? (
+            <button className="btn btn--ghost empty-state__action" onClick={() => setEditingId("new")}>
+              + Link Project
+            </button>
+          ) : (
+            <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("portfolio")}>
+              Go to Portfolio
+            </button>
+          )}
+        </div>
       ) : (
         links.map((l) => (
           <div key={l.id} className="project-card">
@@ -676,20 +688,14 @@ function ProjectsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCC
                 </p>
                 {l.scope_of_work ? <p style={{ fontSize: "var(--text-13)", margin: "6px 0 0" }}>{l.scope_of_work}</p> : null}
               </div>
-              <div style={{ display: "flex", gap: "var(--space-2)" }}>
-                <button className="btn btn--ghost" onClick={() => setEditingId(l.id)}>
-                  Edit
-                </button>
-                <button
-                  className="btn btn--ghost"
-                  onClick={() => {
-                    deleteProjectLink(l.id);
-                    onChanged();
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
+              <RowMenu
+                onEdit={() => setEditingId(l.id)}
+                onDelete={() => {
+                  deleteProjectLink(l.id);
+                  onChanged();
+                }}
+                deleteLabel="Remove"
+              />
             </div>
           </div>
         ))
@@ -777,7 +783,12 @@ function ContactsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCC
       ) : null}
 
       {contacts.length === 0 ? (
-        <div className="panel empty-state">No contacts added yet.</div>
+        <div className="panel empty-state">
+          No contacts added yet.
+          <button className="btn btn--ghost empty-state__action" onClick={() => setEditingId("new")}>
+            + Add Contact
+          </button>
+        </div>
       ) : (
         contacts.map((c) => (
           <div key={c.id} className="project-card">
@@ -789,20 +800,14 @@ function ContactsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCC
                   {[c.designation, c.mobile, c.email].filter(Boolean).join(" · ")}
                 </p>
               </div>
-              <div style={{ display: "flex", gap: "var(--space-2)" }}>
-                <button className="btn btn--ghost" onClick={() => setEditingId(c.id)}>
-                  Edit
-                </button>
-                <button
-                  className="btn btn--ghost"
-                  onClick={() => {
-                    deleteContact(c.id);
-                    onChanged();
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
+              <RowMenu
+                onEdit={() => setEditingId(c.id)}
+                onDelete={() => {
+                  deleteContact(c.id);
+                  onChanged();
+                }}
+                deleteLabel="Remove"
+              />
             </div>
           </div>
         ))
@@ -886,7 +891,7 @@ function DocumentUploadForm({ vendor, data, pendingDocGroupId, initialCategory, 
         </div>
         {category === "other" ? (
           <div className="field">
-            <label htmlFor="vdocfield-custom_category_label">Custom Category Label</label>
+            <label htmlFor="vdocfield-custom_category_label">Custom category label</label>
             <input type="text" id="vdocfield-custom_category_label" defaultValue={initialCustomCategory || ""} />
           </div>
         ) : null}
@@ -902,7 +907,7 @@ function DocumentUploadForm({ vendor, data, pendingDocGroupId, initialCategory, 
           </select>
         </div>
         <div className="field">
-          <label htmlFor="vdocfield-expiry_date">Expiry Date (optional)</label>
+          <label htmlFor="vdocfield-expiry_date">Expiry date (optional)</label>
           <input type="date" id="vdocfield-expiry_date" defaultValue="" />
         </div>
         <div className="field">
@@ -968,7 +973,12 @@ function DocumentsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PC
       ) : null}
 
       {latest.length === 0 ? (
-        <div className="panel empty-state">No documents uploaded yet.</div>
+        <div className="panel empty-state">
+          No documents uploaded yet.
+          <button className="btn btn--ghost empty-state__action" onClick={() => setUploadState({ groupId: null, category: "other", customCategory: "", projectId: "" })}>
+            + Upload Document
+          </button>
+        </div>
       ) : (
         latest.map((doc) => {
           const groupId = doc.document_group_id;
@@ -977,48 +987,43 @@ function DocumentsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PC
             .sort((a, b) => (b.revision_number || 0) - (a.revision_number || 0));
           const expiry = doc.expiry_date ? daysUntil(doc.expiry_date) : null;
           const expiryText = doc.expiry_date
-            ? " · Expires " + doc.expiry_date + (expiry !== null && expiry <= EXPIRING_SOON_DAYS ? (expiry < 0 ? " (EXPIRED)" : " (soon)") : "")
+            ? " · Expires " + formatDate(doc.expiry_date) + (expiry !== null && expiry <= EXPIRING_SOON_DAYS ? (expiry < 0 ? " (expired)" : " (soon)") : "")
             : "";
           const expanded = expandedGroupId === groupId;
           return (
             <div key={doc.id} className="project-card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <div>
                   <strong>{documentLabel(doc)}</strong>{" "}
                   <span className="status-badge status-badge--info">Rev {doc.revision_number}</span>
                   <p className="text-secondary" style={{ fontSize: "var(--text-12)", margin: "4px 0 0" }}>
-                    {doc.filename} · {formatBytes(doc.file_size)} · {(doc.upload_date || "").slice(0, 10)}
+                    {doc.filename} · {formatBytes(doc.file_size)} · {doc.upload_date ? formatDate(doc.upload_date) : ""}
                     {doc.project_id ? " · " + projectName(data.projects, doc.project_id) : ""}
                     {expiryText}
                   </p>
                   {doc.tags ? <p style={{ fontSize: "var(--text-12)", margin: "4px 0 0" }}>Tags: {doc.tags}</p> : null}
                   {doc.comments ? <p style={{ fontSize: "var(--text-13)", margin: "6px 0 0" }}>{doc.comments}</p> : null}
                 </div>
-                <div style={{ display: "flex", gap: "var(--space-2)", flexShrink: 0 }}>
+                <div style={{ display: "flex", gap: "var(--space-2)", flexShrink: 0, alignItems: "center" }}>
                   <button className="btn btn--ghost" onClick={() => openStoredVendorDocument(doc)}>
                     View / Download
                   </button>
-                  <button
-                    className="btn btn--ghost"
-                    onClick={() =>
+                  {allRevisions.length > 1 ? (
+                    <button className="btn btn--ghost" onClick={() => setExpandedGroupId(expanded ? null : groupId || null)}>
+                      {"History (" + allRevisions.length + ")"}
+                    </button>
+                  ) : null}
+                  <RowMenu
+                    editLabel="New Revision"
+                    onEdit={() =>
                       setUploadState({ groupId: groupId || null, category: doc.category || "other", customCategory: doc.custom_category_label || "", projectId: doc.project_id || "" })
                     }
-                  >
-                    New Revision
-                  </button>
-                  <button className="btn btn--ghost" onClick={() => setExpandedGroupId(expanded ? null : groupId || null)}>
-                    {allRevisions.length > 1 ? "History (" + allRevisions.length + ")" : "History"}
-                  </button>
-                  <button
-                    className="btn btn--ghost"
-                    onClick={() => {
+                    onDelete={() => {
                       if (!window.confirm("Delete this document and all its revisions? This can't be undone.")) return;
                       deleteVendorDocumentGroup(allRevisions.map((d) => d.id));
                       onChanged();
                     }}
-                  >
-                    Delete
-                  </button>
+                  />
                 </div>
               </div>
               {expanded && allRevisions.length > 1 ? (
@@ -1026,7 +1031,7 @@ function DocumentsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PC
                   {allRevisions.slice(1).map((rev) => (
                     <div key={rev.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "var(--text-sm)", marginBottom: "var(--space-1)" }}>
                       <span>
-                        Rev {rev.revision_number} — {rev.filename} · {(rev.upload_date || "").slice(0, 10)}
+                        Rev {rev.revision_number} — {rev.filename} · {rev.upload_date ? formatDate(rev.upload_date) : ""}
                       </span>
                       <button className="btn btn--ghost" onClick={() => openStoredVendorDocument(rev)}>
                         View
@@ -1100,7 +1105,7 @@ function MeetingsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCC
       {pickerOpen ? (
         <LinkPickerPanel
           items={data.meetings.filter((m) => linkedMeetingIds.indexOf(m.id) === -1 && (linkedProjectIds.length === 0 || linkedProjectIds.indexOf(m.project_id) !== -1))}
-          itemLabel={(m) => m.meeting_date + " — " + m.title + " (" + projectName(data.projects, m.project_id) + ")"}
+          itemLabel={(m) => formatDate(m.meeting_date) + " — " + m.title + " (" + projectName(data.projects, m.project_id) + ")"}
           emptyText="No meetings available to link (from this vendor's linked projects). Link a project first, or add meetings in the Meetings module."
           buttonText="Link"
           onLink={(meetingId) => {
@@ -1113,7 +1118,12 @@ function MeetingsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCC
       ) : null}
 
       {links.length === 0 ? (
-        <div className="panel empty-state">No meetings linked yet.</div>
+        <div className="panel empty-state">
+          No meetings linked yet.
+          <button className="btn btn--ghost empty-state__action" onClick={() => setPickerOpen(true)}>
+            + Link Existing Meeting
+          </button>
+        </div>
       ) : (
         links.map((l) => {
           const m = data.meetings.find((x) => x.id === l.meeting_id);
@@ -1140,7 +1150,7 @@ function MeetingsTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCC
                 <div>
                   <strong>{m.title}</strong>
                   <p className="text-secondary" style={{ fontSize: "var(--text-12)", margin: "4px 0 0" }}>
-                    {m.meeting_date} · Participants: {m.attendees || "—"} · {attachmentCount} attachment{attachmentCount === 1 ? "" : "s"}
+                    {formatDate(m.meeting_date)} · Participants: {m.attendees || "—"} · {attachmentCount} attachment{attachmentCount === 1 ? "" : "s"}
                   </p>
                   {m.minutes ? <p style={{ fontSize: "var(--text-13)", margin: "6px 0 0" }}>{m.minutes.slice(0, 200) + (m.minutes.length > 200 ? "…" : "")}</p> : null}
                 </div>
@@ -1193,7 +1203,7 @@ function RfisTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCCStor
           <strong>{counts.closed}</strong> Closed
         </span>
         <span>
-          <strong>{counts.openTq}</strong> Open Technical Queries
+          <strong>{counts.openTq}</strong> Open technical queries
         </span>
       </div>
 
@@ -1217,7 +1227,12 @@ function RfisTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCCStor
       ) : null}
 
       {links.length === 0 ? (
-        <div className="panel empty-state">No RFIs / Technical Queries linked yet.</div>
+        <div className="panel empty-state">
+          No RFIs / technical queries linked yet.
+          <button className="btn btn--ghost empty-state__action" onClick={() => setPickerOpen(true)}>
+            + Link Existing RFI / TQ
+          </button>
+        </div>
       ) : (
         links.map((l) => {
           const r = data.rfis.find((x) => x.id === l.rfi_id);
@@ -1244,7 +1259,7 @@ function RfisTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCCStor
                   <strong className="mono">{r.number}</strong> {r.subject} <span className="status-badge status-badge--info">{RFI_TYPE_LABELS[r.type || ""]}</span>
                   <p className="text-secondary" style={{ fontSize: "var(--text-12)", margin: "4px 0 0" }}>
                     Status: {RFI_STATUS_LABELS[r.status || ""]}
-                    {r.date_required ? " · Response due: " + r.date_required : ""}
+                    {r.date_required ? " · Response due: " + formatDate(r.date_required) : ""}
                   </p>
                 </div>
                 <div style={{ display: "flex", gap: "var(--space-2)" }}>
@@ -1300,7 +1315,12 @@ function RisksTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCCSto
       ) : null}
 
       {links.length === 0 ? (
-        <div className="panel empty-state">No risks, issues, or opportunities linked yet.</div>
+        <div className="panel empty-state">
+          No risks, issues, or opportunities linked yet.
+          <button className="btn btn--ghost empty-state__action" onClick={() => setPickerOpen(true)}>
+            + Link Existing Risk
+          </button>
+        </div>
       ) : (
         links.map((l) => {
           const r = data.risks.find((x) => x.id === l.risk_id);
@@ -1390,31 +1410,31 @@ function PerformanceForm({ isNew, perf, vendor, onCancel, onSaved }: Performance
       <form onSubmit={handleSubmit}>
         <div className="form-grid">
           <div className="field">
-            <label htmlFor="vperffield-quality_rating">Quality Rating</label>
+            <label htmlFor="vperffield-quality_rating">Quality rating</label>
             <select id="vperffield-quality_rating" defaultValue={String(perf.quality_rating || 0)}>
               {ratingOptions()}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="vperffield-delivery_rating">Delivery Rating</label>
+            <label htmlFor="vperffield-delivery_rating">Delivery rating</label>
             <select id="vperffield-delivery_rating" defaultValue={String(perf.delivery_rating || 0)}>
               {ratingOptions()}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="vperffield-communication_rating">Communication Rating</label>
+            <label htmlFor="vperffield-communication_rating">Communication rating</label>
             <select id="vperffield-communication_rating" defaultValue={String(perf.communication_rating || 0)}>
               {ratingOptions()}
             </select>
           </div>
           <div className="field">
-            <label htmlFor="vperffield-safety_rating">Safety Rating</label>
+            <label htmlFor="vperffield-safety_rating">Safety rating</label>
             <select id="vperffield-safety_rating" defaultValue={String(perf.safety_rating || 0)}>
               {ratingOptions()}
             </select>
           </div>
-          <Field cfg={{ key: "review_date", label: "Review Date", type: "date" }} record={perf} idPrefix="vperffield-" />
-          <Field cfg={{ key: "reviewed_by", label: "Reviewed By", type: "text" }} record={perf} idPrefix="vperffield-" />
+          <Field cfg={{ key: "review_date", label: "Review date", type: "date" }} record={perf} idPrefix="vperffield-" />
+          <Field cfg={{ key: "reviewed_by", label: "Reviewed by", type: "text" }} record={perf} idPrefix="vperffield-" />
         </div>
         <div className="field" style={{ marginTop: "var(--space-2)" }}>
           <label htmlFor="vperffield-comments">Comments</label>
@@ -1441,9 +1461,9 @@ function PerformanceTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: 
   return (
     <>
       {reviews.length > 0 ? (
-        <div className="panel" style={{ marginBottom: "var(--space-3)" }}>
+        <div className="panel panel--flat" style={{ marginBottom: "var(--space-3)" }}>
           <p className="text-secondary" style={{ fontSize: "var(--text-xs)", marginBottom: 4 }}>
-            OVERALL RATING ({reviews.length} review{reviews.length === 1 ? "" : "s"})
+            Overall rating ({plural(reviews.length, "review")})
           </p>
           <p style={{ fontSize: "var(--text-24)", fontWeight: 600, margin: 0 }}>
             {(Math.round((reviews.reduce((sum, r) => sum + overallRating(r), 0) / reviews.length) * 10) / 10).toFixed(1)} / 5
@@ -1470,7 +1490,12 @@ function PerformanceTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: 
       ) : null}
 
       {reviews.length === 0 ? (
-        <div className="panel empty-state">No performance reviews yet.</div>
+        <div className="panel empty-state">
+          No performance reviews yet.
+          <button className="btn btn--ghost empty-state__action" onClick={() => setEditingId("new")}>
+            + Add Review
+          </button>
+        </div>
       ) : (
         reviews.map((r) => (
           <div key={r.id} className="project-card">
@@ -1478,7 +1503,7 @@ function PerformanceTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: 
               <div>
                 <strong>{ratingText(overallRating(r))} overall</strong>
                 <p className="text-secondary" style={{ fontSize: "var(--text-12)", margin: "4px 0 0" }}>
-                  {r.review_date}
+                  {r.review_date ? formatDate(r.review_date) : ""}
                   {r.reviewed_by ? " · " + r.reviewed_by : ""}
                 </p>
                 <p style={{ fontSize: "var(--text-12)", margin: "6px 0 0" }}>
@@ -1486,20 +1511,14 @@ function PerformanceTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: 
                 </p>
                 {r.comments ? <p style={{ fontSize: "var(--text-13)", margin: "6px 0 0" }}>{r.comments}</p> : null}
               </div>
-              <div style={{ display: "flex", gap: "var(--space-2)" }}>
-                <button className="btn btn--ghost" onClick={() => setEditingId(r.id)}>
-                  Edit
-                </button>
-                <button
-                  className="btn btn--ghost"
-                  onClick={() => {
-                    deletePerformance(r.id);
-                    onChanged();
-                  }}
-                >
-                  Remove
-                </button>
-              </div>
+              <RowMenu
+                onEdit={() => setEditingId(r.id)}
+                onDelete={() => {
+                  deletePerformance(r.id);
+                  onChanged();
+                }}
+                deleteLabel="Remove"
+              />
             </div>
           </div>
         ))
@@ -1531,7 +1550,7 @@ function NotesTab({ vendor, data, onChanged }: { vendor: PCCVendor; data: PCCSto
       </div>
 
       {notes.length === 0 ? (
-        <div className="panel empty-state">No notes yet.</div>
+        <div className="panel empty-state">No notes yet. Type one in the box above.</div>
       ) : (
         notes.map((n) => (
           <div key={n.id} className="project-card">
@@ -1574,7 +1593,10 @@ function LookaheadTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData 
   if (rows.length === 0) {
     return (
       <div className="panel empty-state">
-        No document requirements are currently assigned to this vendor. Assign this vendor to a project's document requirements from Portfolio's Add/Edit Project form (Document Requirements section).
+        No document requirements are assigned to this vendor. Assign them in a project's document requirements on Portfolio.
+        <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("portfolio")}>
+          Go to Portfolio
+        </button>
       </div>
     );
   }
@@ -1583,12 +1605,12 @@ function LookaheadTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData 
 
   return (
     <>
-      <div className="panel" style={{ marginBottom: "var(--space-3)" }}>
+      <div className="panel panel--flat" style={{ marginBottom: "var(--space-3)" }}>
         <p className="text-secondary" style={{ fontSize: "var(--text-xs)", marginBottom: 4 }}>
-          DOCUMENT LOOKAHEAD
+          Document lookahead
         </p>
         <p style={{ fontSize: "var(--text-13)", margin: 0 }}>
-          {rows.length} document requirement{rows.length === 1 ? "" : "s"} assigned across {new Set(rows.map((r) => r.project_id)).size} project(s)
+          {plural(rows.length, "document requirement")} assigned across {plural(new Set(rows.map((r) => r.project_id)).size, "project")}
           {overdueCount > 0 ? (
             <>
               {", "}
@@ -1618,7 +1640,7 @@ function LookaheadTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData 
               </div>
               <p className="text-secondary" style={{ fontSize: "var(--text-sm)", margin: "var(--space-1) 0 0" }}>
                 Project: {projectName(data.projects, r.project_id)}
-                {r.planned_submission_date ? " · Due " + r.planned_submission_date : " · No due date set"}
+                {r.planned_submission_date ? " · Due " + formatDate(r.planned_submission_date) : " · No due date set"}
                 {linkedActivity
                   ? " · Linked to " +
                     (linkedSchedule ? linkedSchedule.name : "(schedule)") +
@@ -1644,19 +1666,22 @@ function ActivitiesTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData
   if (rows.length === 0) {
     return (
       <div className="panel empty-state">
-        No Schedule activities are currently assigned to this vendor. Assign this vendor from an activity's Edit form on the Schedule page.
+        No Schedule activities are assigned to this vendor. Assign it from an activity's Edit form on Schedule.
+        <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("schedule")}>
+          Go to Schedule
+        </button>
       </div>
     );
   }
 
   return (
     <>
-      <div className="panel" style={{ marginBottom: "var(--space-3)" }}>
+      <div className="panel panel--flat" style={{ marginBottom: "var(--space-3)" }}>
         <p className="text-secondary" style={{ fontSize: "var(--text-xs)", marginBottom: 4 }}>
-          ASSIGNED ACTIVITIES
+          Assigned activities
         </p>
         <p style={{ fontSize: "var(--text-13)", margin: 0 }}>
-          {rows.length} activit{rows.length === 1 ? "y" : "ies"} assigned across {new Set(rows.map((a) => a.project_id)).size} project(s)
+          {plural(rows.length, "activity", "activities")} assigned across {plural(new Set(rows.map((a) => a.project_id)).size, "project")}
         </p>
       </div>
 
@@ -1681,7 +1706,7 @@ function ActivitiesTab({ vendor, data }: { vendor: PCCVendor; data: PCCStoreData
               <p className="text-secondary" style={{ fontSize: "var(--text-sm)", margin: "var(--space-1) 0 0" }}>
                 Project: {projectName(data.projects, a.project_id)}
                 {schedule ? " · " + schedule.name : ""}
-                {date ? " · Starts " + date : " · No date set yet"}
+                {date ? " · Starts " + formatDate(date) : " · No date set yet"}
               </p>
               {window.PCC.schedule ? (
                 <button className="btn btn--ghost" style={{ marginTop: "var(--space-2)" }} onClick={() => viewActivityInSchedule(a.project_id, a.schedule_id, a.id)}>

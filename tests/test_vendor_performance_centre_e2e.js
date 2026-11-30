@@ -167,7 +167,7 @@ function kpiValue(dom, label) {
     var text = outlet().textContent;
     assert.ok(text.indexOf("Shaky Scaffolding Ltd") !== -1);
     // Landed on the Performance tab specifically — its own "OVERALL RATING" panel must be visible.
-    assert.ok(text.indexOf("OVERALL RATING") !== -1, "must land directly on the Performance tab, not Overview");
+    assert.ok(text.indexOf("Overall rating") !== -1, "must land directly on the Performance tab, not Overview");
     var perfTabBtn = findButtonByText(dom, "Performance");
     assert.ok(perfTabBtn && perfTabBtn.className.indexOf("tab-btn--active") !== -1, "Performance tab button must be marked active");
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
