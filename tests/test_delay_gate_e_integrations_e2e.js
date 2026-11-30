@@ -190,12 +190,12 @@ function setReactTextareaValue(win, el, value) {
     await flush();
 
     var text = outlet().textContent;
-    assert.ok(text.indexOf("DELAY ANALYSIS") !== -1);
-    assert.ok(text.indexOf("Delay Events") !== -1);
-    assert.ok(text.indexOf("Open Delays") !== -1);
+    assert.ok(text.indexOf("Delay analysis") !== -1);
+    assert.ok(text.indexOf("Delay events") !== -1);
+    assert.ok(text.indexOf("Open delays") !== -1);
     assert.ok(text.indexOf("Critical") !== -1);
-    assert.ok(text.indexOf("Total Delay Days") !== -1);
-    assert.ok(text.indexOf("Recovery Actions") !== -1);
+    assert.ok(text.indexOf("Total delay days") !== -1);
+    assert.ok(text.indexOf("Recovery actions") !== -1);
     assert.ok(text.indexOf("score") === -1, "no invented vendor performance score, per the spec's own explicit instruction");
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });

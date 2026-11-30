@@ -780,7 +780,15 @@ Apply 7.2–7.4 and the "one primary action" rule. No new features, no moved dat
   ~1,100 lines, 15 primary buttons), left out of 7.5d. Split from 7.5e (Aditya, 2026-11-30).
 - **Status:** 7.5a done 2026-11-27 (Aditya signed off on the look); 7.5b done 2026-11-28
   (Aditya signed off on the look); 7.5c done 2026-11-28 (Aditya signed off on the
-  look); 7.5d done 2026-11-28; 7.5e done 2026-11-30 (Aditya signed off on the look); 7.5f open.
+  look); 7.5d done 2026-11-28; 7.5e done 2026-11-30 (Aditya signed off on the look); 7.5f done
+  2026-11-30 (Aditya signed off on the look). Gate 7.5 is complete.
+  7.5f: Projects / Contacts / Performance rows → `RowMenu` (Edit / Remove); Documents rows keep
+  View / Download (+ History only with older revisions), New Revision / Delete in "⋯" (new
+  `editLabel` prop); Overview labels no longer `toUpperCase()`; ~20 labels to sentence case;
+  10 date displays via `formatDate`; empty tabs offer their action; 3 plurals; Overview and tab
+  summaries flat. **Layout bug found (pre-existing):** the Documents tab scrolled sideways at
+  412 px (4 unshrinkable buttons per row); rows now wrap. `styles.css` untouched. New
+  `test_vendor_profile_phase7.js` (2/21 on the old build).
   7.5e: rows on Daily Log, Lessons Learned, Knowledge Base, Document Types and Companies &
   Clients use `RowMenu` (new `deleteLabel` prop gives "Archive"); explainer panels and title
   sentences removed on 7 pages; ~40 labels to sentence case (incl. Daily Log's

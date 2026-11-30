@@ -98,7 +98,7 @@ function findButtonByText(dom, text) {
     await flush();
 
     var bodyText = outlet().textContent;
-    assert.ok(bodyText.indexOf("No document requirements are currently assigned") !== -1);
+    assert.ok(bodyText.indexOf("No document requirements are assigned") !== -1);
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
 
@@ -145,14 +145,14 @@ function findButtonByText(dom, text) {
     win.PCC.vendors.openProfile(vendorId, "lookahead");
     win.PCC.router.render();
     var bodyText = outlet().textContent;
-    assert.ok(bodyText.indexOf("3 document requirements assigned across 2 project(s)") !== -1, "expected the summary line reflecting all 3 rows across both projects; got: " + bodyText);
+    assert.ok(bodyText.indexOf("3 document requirements assigned across 2 projects") !== -1, "expected the summary line reflecting all 3 rows across both projects; got: " + bodyText);
     assert.ok(bodyText.indexOf("1 overdue") !== -1, "exactly one of the three rows (BOQ in Project A) is overdue");
   });
 
   await check("the overdue row shows Project A, its due date, and an Overdue badge", () => {
     var bodyText = outlet().textContent;
     assert.ok(bodyText.indexOf("Lookahead Project A") !== -1);
-    assert.ok(bodyText.indexOf("Due 2020-01-01") !== -1);
+    assert.ok(bodyText.indexOf("Due " + win.PCC.dates.formatDate("2020-01-01") + "") !== -1);
     assert.ok(bodyText.indexOf("OVERDUE") !== -1 || bodyText.indexOf("Overdue") !== -1);
   });
 
@@ -172,8 +172,8 @@ function findButtonByText(dom, text) {
 
   await check("rows are sorted soonest-due-first (2020-01-01 before 2020-06-01), with the no-due-date row last", () => {
     var bodyText = outlet().textContent;
-    var posOverdue = bodyText.indexOf("2020-01-01");
-    var posAvailable = bodyText.indexOf("2020-06-01");
+    var posOverdue = bodyText.indexOf(win.PCC.dates.formatDate("2020-01-01"));
+    var posAvailable = bodyText.indexOf(win.PCC.dates.formatDate("2020-06-01"));
     var posNoDue = bodyText.indexOf("No due date set");
     assert.ok(posOverdue !== -1 && posAvailable !== -1 && posNoDue !== -1);
     assert.ok(posOverdue < posAvailable, "the 2020-01-01 row must render before the 2020-06-01 row");
@@ -188,7 +188,7 @@ function findButtonByText(dom, text) {
     win.PCC.vendors.openProfile(vendorId, "lookahead");
     win.PCC.router.render();
     var bodyText = outlet().textContent;
-    assert.ok(bodyText.indexOf("2 document requirements assigned across 1 project(s)") !== -1, "unassigning must be reflected live since this tab computes from the store directly; got: " + bodyText);
+    assert.ok(bodyText.indexOf("2 document requirements assigned across 1 project") !== -1, "unassigning must be reflected live since this tab computes from the store directly; got: " + bodyText);
     assert.ok(bodyText.indexOf("Site Mobilization") === -1, "the unassigned row must no longer appear");
   });
 
