@@ -135,6 +135,8 @@ function setReactSelectValue(win, el, value) {
     const cards = Array.from(win.document.querySelectorAll(".detail-card"));
     const targetCard = cards.find((c) => c.textContent.indexOf("Cable Schedule") !== -1);
     assert.ok(targetCard, "Cable Schedule card must be present");
+    targetCard.querySelector('[aria-label="More actions"]').click();
+    await flush();
     const editBtn = Array.from(targetCard.querySelectorAll("button")).find((b) => b.textContent.trim() === "Edit");
     editBtn.click();
     await flush();
@@ -165,7 +167,7 @@ function setReactSelectValue(win, el, value) {
     // Default view (Show Inactive unchecked) must no longer list it.
     assert.ok(!cards().some((c) => c.textContent.indexOf("Cable Schedule (Rev)") !== -1), "deactivated type should be hidden by default");
 
-    // Checking "Show Inactive" reveals it again, marked INACTIVE. `.click()`, not manually
+    // Checking "Show Inactive" reveals it again, marked Inactive. `.click()`, not manually
     // setting `.checked` + dispatching a synthetic event — a real user always toggles a
     // checkbox via a real click, which fires the browser's own native toggle+event sequence
     // React listens to; manually driving `.checked` bypassed that and silently failed to
@@ -175,7 +177,7 @@ function setReactSelectValue(win, el, value) {
     await flush();
     const revealedCard = cards().find((c) => c.textContent.indexOf("Cable Schedule (Rev)") !== -1);
     assert.ok(revealedCard, "Show Inactive must reveal the deactivated type");
-    assert.ok(revealedCard.textContent.indexOf("INACTIVE") !== -1);
+    assert.ok(revealedCard.textContent.indexOf("Inactive") !== -1);
   });
 
   await check("Reactivate flips it back to active", async () => {
@@ -229,6 +231,8 @@ function setReactSelectValue(win, el, value) {
     assert.ok(targetCard, "Retired Type card must be present after checking Show Inactive on this fresh mount");
     const originalConfirm = win.confirm;
     win.confirm = () => true;
+    targetCard.querySelector('[aria-label="More actions"]').click();
+    await flush();
     const deleteBtn = Array.from(targetCard.querySelectorAll("button")).find((b) => b.textContent.trim() === "Delete");
     deleteBtn.click();
     await flush();

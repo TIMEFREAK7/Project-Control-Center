@@ -6923,3 +6923,22 @@ fills them. Commitments' totals no longer break between "INR" and the number on 
 **Decided along the way (Aditya).** Totals per currency, and whole units on Cost.
 
 **Not in this gate.** The Vendor Profile screen (the one that opens from the list).
+
+## Gate 7.5e: Documents and system pages (2026-11-30)
+
+**What changed for Aditya.** Documents, Document Types, Document Control Dashboard, Storage
+Management, Daily Log, Lessons Learned, Knowledge Base, Reports, Settings and Companies &
+Clients now follow the same rules as the other pages. Rows keep one visible button and a "⋯"
+menu for Edit, Clone and Delete (Archive on Companies & Clients). The explainer paragraphs and
+sentences under page titles are gone. Labels are in normal case ("Total requirements", "Linked
+activity", "Photos (2)"). Daily Log entries, lesson dates, meeting links and Settings' "Today"
+line show dates the way the rest of the app does. Document Control and Storage sections are flat,
+and Storage's three figures are one strip. Empty pages offer the button that fills them,
+including Reports when no project exists. On a phone, Storage's longest data name no longer
+pushes its character count off the card.
+
+**Decided along the way (Aditya).** Companies & Clients joined this gate (no 7.5 gate listed it).
+Vendor Profile moved to its own gate, 7.5f.
+
+**Not in this gate.** Vendor Profile (7.5f); the Documents preview panel's buttons; Document Types
+keeps "Deactivate" visible beside the "⋯".

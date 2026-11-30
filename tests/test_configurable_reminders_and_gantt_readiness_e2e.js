@@ -102,7 +102,7 @@ function todayPlusDays(days) {
     win.PCC.router.go("settings");
     win.PCC.router.render();
     var text = outlet().textContent;
-    assert.ok(text.indexOf("Reminder & Lookahead Windows") !== -1);
+    assert.ok(text.indexOf("Reminder & lookahead windows") !== -1);
 
     var inputs = Array.from(outlet().querySelectorAll("input[type='number']"));
     var dueSoonInput = inputs.find((i) => i.value === "14");

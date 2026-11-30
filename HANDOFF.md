@@ -5,16 +5,16 @@ Paste this into a new chat to resume work with full context. This file lives in 
 path — see the standing instructions in `CLAUDE.md` about keeping it current and about handing
 it (and a zip) to Aditya directly after every major upgrade, not just committing quietly.
 
-## Current state (2026-11-28)
+## Current state (2026-11-30)
 
-- `main` has every gate through 7.5d (Aditya approved the look; zip
-  `scratch/pcc-7.5d-zip/Project-Control-Center-2026-11-28-7.5d.zip`, verified from a fresh
-  extraction in Chromium). Branch `gate-7.5e` is cut from `main`, no changes yet. Schema **67**.
-  144 test files
+- `main` has every gate through 7.5e (Aditya approved the look; zip
+  `scratch/pcc-7.5e-zip/Project-Control-Center-2026-11-30-7.5e.zip`, verified from a fresh
+  extraction in Chromium). Branch `gate-7.5f` is cut from `main`, no changes yet. Schema **67**.
+  145 test files
   (`cd tests && npm test`), green in UTC and IST. Windows installer builds natively on this PC
   (1.10.0 last built).
-- Next in `DEFERRED_ROADMAP.md` after 7.5d: Gate 7.5e (Documents and system pages; consider
-  adding the Vendor Profile screen, left out of 7.5d). Features track: 1.1.
+- Next in `DEFERRED_ROADMAP.md`: Gate 7.5f (Vendor Profile, split out of 7.5e), then 7.6
+  (conditional) and 7.7. Features track: 1.1.
 - Waiting on Aditya: Gate 0.1 (phone check of At a Glance 1.9 + predictive back) and the real
   Storage Management → App data reading (decides Gate 6.2).
 - Docs layout since Gate 6.3: `CLAUDE.md` = rules (10.5 KB); `docs/GOTCHAS.md` = the old
@@ -42,6 +42,32 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
 - Open small items: Dashboard's own 7 phone filters stack (Portfolio's `.filter-fold` would fix
   it); Executive Center's "INR 42,00,00,000" wraps in its KPI tile; title still truncates for
   the 4 longest page names at 360 px.
+
+## 2026-11-30 — Gate 7.5e: Documents and system page pass
+
+- Pages: Documents, Document Types, Document Control Dashboard, Storage Management, Daily Log,
+  Lessons Learned, Knowledge Base, Reports, Settings, + Companies & Clients (no 7.5 gate listed
+  it). Vendor Profile split off to 7.5f (Aditya's call).
+- Rows: `RowMenu` on Daily Log, Lessons Learned (Edit/Clone/Delete), Knowledge Base, Document
+  Types (Edit/Delete; Deactivate stays visible), Companies & Clients company + client cards
+  (Edit/Archive via the new `deleteLabel` prop). Daily Log 17 → 9 buttons, Document Types
+  115 → 77 with test data.
+- Copy: explainer panels/title sentences gone on 7 pages; ~40 labels to sentence case (Daily
+  Log's detail labels were `cfg.label.toUpperCase()`; Lessons' field labels live in
+  `lessonsLearnedService.ts`); dates via `formatDate` (Daily Log rows + duplicate warning,
+  lesson dates, meeting links on Lessons and Documents, Settings "Today:"); 3 plurals.
+- Flat: Document Control sections, Storage sections + KPI strip (`.kpi-card` without `.panel`),
+  Companies' "Projects without a company". Forms, the document preview and the report keep
+  their box. Empty states with actions everywhere, incl. Reports with no project.
+- **Layout bug (pre-existing):** Storage's App data / breakdown rows overflowed at 412 px on
+  `project_document_requirements`; rows now `flexWrap`.
+- Tests: new `test_documents_system_phase7.js` (5/33 on the old build, 33/33 now). 10 older
+  tests updated: labels via `scratch/pcc-7.5e/relabel-tests.js` + `label-map.json`, row menus and
+  strings via `patch-tests.js`; daily-log card lookups and the time-zone "Today" line now use
+  `PCC.dates.formatDate`; Storage's info-panel assertion removed (panel removed on purpose).
+- Chromium: 40 shots (`scratch/pcc-7.5e/ds-shots.js`, seeded): 0 console errors, 0 contrast
+  failures, no sideways scroll, one primary per page. Sheets: `scratch/pcc-7.5e/sheets/`.
+- `styles.css` untouched and no mirror input changed, so At a Glance needs no rebuild.
 
 ## 2026-11-28 — Gate 7.5d: Cost and supply page pass
 

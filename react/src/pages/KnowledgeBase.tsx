@@ -33,6 +33,7 @@ import {
 import type { PendingFile } from "../services/knowledgeBaseService";
 import type { PCCKnowledgeBaseArticle, PCCProject } from "../types/pcc";
 import { fuzzyMatch } from "../utils/fuzzyMatch";
+import { RowMenu } from "../components/RowMenu";
 
 function ArticleForm({
   article,
@@ -144,7 +145,7 @@ function ArticleForm({
         </div>
 
         <div className="field" style={{ marginTop: 8 }}>
-          <label htmlFor="kbfield-file">Attached File (optional)</label>
+          <label htmlFor="kbfield-file">Attached file (optional)</label>
 
           {showExistingFile ? (
             <>
@@ -185,9 +186,9 @@ function ArticleForm({
 
 function ArticleDetails({ a }: { a: PCCKnowledgeBaseArticle }) {
   const fields = [
-    { label: "CATEGORY", value: CATEGORY_LABELS[a.category || ""] },
-    { label: "TAGS", value: a.tags || "—" },
-    { label: "BODY", value: a.body || "—", wide: true, pre: true },
+    { label: "Category", value: CATEGORY_LABELS[a.category || ""] },
+    { label: "Tags", value: a.tags || "—" },
+    { label: "Body", value: a.body || "—", wide: true, pre: true },
   ];
 
   return (
@@ -209,7 +210,7 @@ function ArticleDetails({ a }: { a: PCCKnowledgeBaseArticle }) {
             <span className="attention-item__icon attention-item__icon--info" />
             <div className="attention-item__body">
               <div className="attention-item__text">{a.filename + (a.file_size ? " (" + fmtSize(a.file_size) + ")" : "")}</div>
-              <div className="attention-item__meta">ATTACHED FILE</div>
+              <div className="attention-item__meta">Attached file</div>
             </div>
           </div>
         </div>
@@ -242,17 +243,12 @@ function ArticleEntry({
             {CATEGORY_LABELS[a.category || ""] + " · " + projectName(projects, a.project_id) + (a.tags ? " · " + a.tags : "")}
           </div>
         </div>
-        <div>{a.filename ? <span className="status-badge status-badge--info">File Attached</span> : null}</div>
+        <div>{a.filename ? <span className="status-badge status-badge--info">File attached</span> : null}</div>
         <div className="project-card__actions">
           <button className="btn btn--ghost" onClick={onToggleDetails}>
             {expanded ? "Hide" : "Details"}
           </button>
-          <button className="btn btn--ghost" onClick={onEdit}>
-            Edit
-          </button>
-          <button className="btn btn--ghost" onClick={onDelete}>
-            Delete
-          </button>
+          <RowMenu onEdit={onEdit} onDelete={onDelete} />
         </div>
       </div>
       {expanded ? <ArticleDetails a={a} /> : null}
@@ -309,10 +305,7 @@ export default function KnowledgeBasePage() {
 
   return (
     <div>
-      <h2 style={{ marginBottom: 4 }}>Knowledge Base</h2>
-      <p className="text-secondary" style={{ marginTop: 0, marginBottom: 16 }}>
-        Reusable standard procedures, checklists, and reference material — portfolio-wide, optionally tagged to one project.
-      </p>
+      <h2 style={{ marginBottom: 16 }}>Knowledge Base</h2>
 
       {editingId && articleBeingEdited ? (
         <ArticleForm
@@ -366,8 +359,13 @@ export default function KnowledgeBasePage() {
       {filtered.length === 0 ? (
         <div className="panel empty-state">
           {data.knowledge_base_articles.length === 0
-            ? "No articles yet. Click “+ Add Article” to log your first standard procedure, checklist, or reference note."
+            ? "No articles yet."
             : "No articles match this search/filter."}
+          {data.knowledge_base_articles.length === 0 ? (
+            <button className="btn btn--ghost empty-state__action" onClick={() => setEditingId("new")}>
+              + Add Article
+            </button>
+          ) : null}
         </div>
       ) : (
         <div className="project-list">

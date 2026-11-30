@@ -314,9 +314,18 @@ export default function ReportsPage() {
         ) : null}
       </div>
 
-      <div className="panel">
-        <ReportViewer reportType={reportType} project={project} data={data} sections={sections[reportType]} sectionDays={reportSectionDays} />
-      </div>
+      {reportType === "project" && !project ? (
+        <div className="panel empty-state">
+          Add a project in Portfolio first to generate a status report.
+          <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("portfolio")}>
+            Go to Portfolio
+          </button>
+        </div>
+      ) : (
+        <div className="panel">
+          <ReportViewer reportType={reportType} project={project} data={data} sections={sections[reportType]} sectionDays={reportSectionDays} />
+        </div>
+      )}
 
       {aiReportModalOpen ? (
         <div className="modal-overlay no-print" ref={aiReportOverlayRef} onClick={(e) => { if (e.target === e.currentTarget) setAiReportModalOpen(false); }}>

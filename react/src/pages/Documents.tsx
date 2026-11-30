@@ -44,6 +44,7 @@ import {
 } from "../services/documentsService";
 import type { PCCStoreData, PCCDocument, PCCDocumentExtraction, PCCProject } from "../types/pcc";
 import { formatDate } from "../utils/localDate";
+import { plural } from "../utils/plural";
 
 interface ActivityOption {
   id: string;
@@ -111,7 +112,7 @@ function ExcelPreview({ extraction }: { extraction: PCCDocumentExtraction }) {
       </div>
       {extraction.rows.length > 15 ? (
         <p className="text-secondary" style={{ fontSize: "var(--text-xs)", marginTop: "var(--space-1)" }}>
-          +{extraction.rows.length - 15} more row(s) not shown here, but saved.
+          +{plural(extraction.rows.length - 15, "more row")} not shown here, but saved.
         </p>
       ) : null}
     </div>
@@ -354,7 +355,7 @@ function UploadForm({ data, prefill, onSaved, onCancel }: UploadFormProps) {
       <h3 style={{ marginBottom: "var(--space-4)" }}>{form.revisionGroupId ? "Upload New Revision" : "Add Document"}</h3>
       {linkedMeeting ? (
         <p className="text-secondary" style={{ fontSize: "var(--text-sm)", marginTop: -8, marginBottom: "var(--space-4)" }}>
-          Linked to meeting: “{linkedMeeting.title}” ({linkedMeeting.meeting_date})
+          Linked to meeting: “{linkedMeeting.title}” ({formatDate(linkedMeeting.meeting_date)})
         </p>
       ) : null}
 
@@ -960,7 +961,7 @@ function DocumentListItem({ doc, data, isSelected, onSelect, isChecked, onCheckC
         <span className="status-badge status-badge--info">{STATUS_LABELS[doc.status || ""] || doc.status}</span>
         {doc.is_duplicate ? (
           <span className="status-badge status-badge--at_risk" title={doc.duplicate_reason || "Flagged as a possible duplicate at upload time."}>
-            Possible Duplicate
+            Possible duplicate
           </span>
         ) : null}
         {trashMode && doc.trashed_at ? <span className="status-badge status-badge--warning">{trashedAgoLabel(doc.trashed_at)}</span> : null}
@@ -1045,7 +1046,7 @@ function DocumentPreviewPanel({
           <span className="status-badge status-badge--complete">{CATEGORY_LABELS[doc.category || ""] || doc.category}</span>
           {doc.is_duplicate ? (
             <span className="status-badge status-badge--at_risk" title={doc.duplicate_reason || "Flagged as a possible duplicate at upload time."}>
-              Possible Duplicate
+              Possible duplicate
             </span>
           ) : null}
           {trashMode && doc.trashed_at ? <span className="status-badge status-badge--warning">{trashedAgoLabel(doc.trashed_at)}</span> : null}
@@ -1053,7 +1054,7 @@ function DocumentPreviewPanel({
       </div>
 
       <div style={{ marginBottom: "var(--space-4)" }}>
-        <label className="detail-item__label" htmlFor="docstatusfield-status">STATUS</label>
+        <label className="detail-item__label" htmlFor="docstatusfield-status">Status</label>
         <select
           id="docstatusfield-status"
           style={{ display: "block", marginTop: "var(--space-1)" }}
@@ -1078,11 +1079,11 @@ function DocumentPreviewPanel({
         {item("Revision", doc.revision_number)}
         {linkedDocType ? item("Type", linkedDocType.name) : null}
         {doc.discipline ? item("Discipline", doc.discipline) : null}
-        {doc.document_number ? item("Document No.", doc.document_number + (doc.revision ? " Rev " + doc.revision : "")) : null}
+        {doc.document_number ? item("Document no.", doc.document_number + (doc.revision ? " Rev " + doc.revision : "")) : null}
         {linkedVendor ? item("Vendor", linkedVendor.vendor_name || "(unnamed vendor)") : null}
         {linkedPackage ? item("Package", linkedPackage.name) : null}
-        {linkedMeeting ? item("From Meeting", linkedMeeting.title || "(untitled)") : null}
-        {linkedActivity ? item("Linked Activity", linkedActivity.name) : null}
+        {linkedMeeting ? item("From meeting", linkedMeeting.title || "(untitled)") : null}
+        {linkedActivity ? item("Linked activity", linkedActivity.name) : null}
       </div>
 
       <p className="text-secondary" style={{ fontSize: "var(--text-sm)", margin: "var(--space-4) 0 0" }}>
@@ -1186,7 +1187,7 @@ function DocumentPreviewPanel({
 
       {expandedRevisionsGroupId === doc.document_group_id && allRevisions.length > 1 ? (
         <div style={{ marginTop: "var(--space-4)", paddingTop: "var(--space-4)", borderTop: "1px solid var(--divider)" }}>
-          <h4 style={{ marginBottom: "var(--space-2)" }}>Revision History</h4>
+          <h4 style={{ marginBottom: "var(--space-2)" }}>Revision history</h4>
           <div className="attention-list">
             {allRevisions.slice(1).map((rev) => (
               <div key={rev.id} className="attention-item attention-item--clickable" onClick={() => openStoredFile(rev)}>
@@ -1438,21 +1439,29 @@ export default function DocumentsPage({ initialFormOpen, initialProjectId, initi
       <>
         {!formOpen && !bulkImportOpen ? (
           <>
-            <button className="btn btn--primary" style={{ marginBottom: "var(--space-4)", marginRight: "var(--space-3)" }} disabled={!hasActiveProjects} onClick={openAddForm}>
-              + Add Document
-            </button>
-            <button className="btn btn--ghost" disabled={!hasActiveProjects} onClick={() => setBulkImportOpen(true)}>
-              Bulk Import
-            </button>
+            {hasActiveProjects ? (
+              <button className="btn btn--ghost" style={{ marginBottom: "var(--space-4)", marginRight: "var(--space-3)" }} onClick={() => setBulkImportOpen(true)}>
+                Bulk Import
+              </button>
+            ) : null}
             {trashedGroupCount > 0 ? (
-              <button className="btn btn--ghost" onClick={() => setShowTrash(true)}>
+              <button className="btn btn--ghost" style={{ marginBottom: "var(--space-4)" }} onClick={() => setShowTrash(true)}>
                 Trash ({trashedGroupCount})
               </button>
             ) : null}
           </>
         ) : null}
         <div className="panel empty-state">
-          {hasActiveProjects ? "No documents yet. Click “+ Add Document” to upload one." : "Add a project in Portfolio first, then upload documents against it."}
+          {hasActiveProjects ? "No documents yet." : "Add a project in Portfolio first, then upload documents against it."}
+          {formOpen || bulkImportOpen ? null : hasActiveProjects ? (
+            <button className="btn btn--ghost empty-state__action" onClick={openAddForm}>
+              + Add Document
+            </button>
+          ) : (
+            <button className="btn btn--ghost empty-state__action" onClick={() => window.PCC.router.go("portfolio")}>
+              Go to Portfolio
+            </button>
+          )}
         </div>
       </>
     );
@@ -1563,14 +1572,6 @@ export default function DocumentsPage({ initialFormOpen, initialProjectId, initi
       <h2 className="focus-mode-hide" style={{ marginBottom: "var(--space-4)" }}>
         Documents
       </h2>
-      <div className="panel focus-mode-hide" style={{ marginBottom: "var(--space-4)" }}>
-        <p className="text-secondary" style={{ margin: 0, fontSize: "var(--text-13)" }}>
-          Excel, Word, and PDF files are read client-side, and both the extracted data/text and the original file itself are saved with
-          the document — no internet needed, nothing distorted. “Open File” always reproduces the exact file you uploaded. PDF text
-          extraction won't work on scanned/image-only PDFs (no text layer to read), but the original still opens fine. Browser storage
-          typically caps around 5–10MB total, so export your data regularly once you're attaching real files.
-        </p>
-      </div>
 
       {formOpen ? (
         <UploadForm

@@ -229,7 +229,10 @@ async function check(label, fn) {
     var fabsExpandBtn = Array.from(outlet().querySelectorAll("button")).find((b) => b.textContent.indexOf("FABS") !== -1);
     var fabsPanel = fabsExpandBtn.closest(".panel");
     assert.ok(fabsPanel, "FABS company panel not found");
-    var fabsArchiveBtn = Array.from(fabsPanel.children[0].querySelectorAll("button")).find((b) => b.textContent === "Archive");
+    // Gate 7.5e: Edit / Archive moved into the card header's "⋯" menu.
+    fabsPanel.children[0].querySelector('[aria-label="More actions"]').click();
+    await flush();
+    var fabsArchiveBtn = Array.from(fabsPanel.children[0].querySelectorAll(".card-menu__item")).find((b) => b.textContent === "Archive");
     assert.ok(fabsArchiveBtn, "FABS's own Archive button not found in its card header");
     fabsArchiveBtn.click();
     await flush();

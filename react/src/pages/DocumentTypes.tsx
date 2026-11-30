@@ -28,6 +28,7 @@ import {
 } from "../services/documentTypesService";
 import type { PCCDocumentType } from "../types/pcc";
 import { fuzzyMatch } from "../utils/fuzzyMatch";
+import { RowMenu } from "../components/RowMenu";
 
 function DocumentTypeForm({
   isNew,
@@ -92,7 +93,7 @@ function DocumentTypeForm({
             <input id="dtfield-category" type="text" value={category} onChange={(e) => setCategory(e.target.value)} />
           </div>
           <div className="field">
-            <label htmlFor="dtfield-criticality">Default Criticality</label>
+            <label htmlFor="dtfield-criticality">Default criticality</label>
             <select id="dtfield-criticality" value={criticality} onChange={(e) => setCriticality(e.target.value)}>
               {criticalityLevels().map((c) => (
                 <option key={c} value={c}>
@@ -163,7 +164,7 @@ function DocumentTypeRow({
         <span className="text-secondary" style={{ fontSize: "var(--text-12)" }}>
           {t.category ? t.category + " · " : ""}
           {CRITICALITY_LABELS[t.default_criticality || ""] || t.default_criticality}
-          {t.active ? "" : " · INACTIVE"}
+          {t.active ? "" : " · Inactive"}
         </span>
         {t.description ? (
           <>
@@ -174,16 +175,11 @@ function DocumentTypeRow({
           </>
         ) : null}
       </div>
-      <div style={{ display: "flex", gap: 8 }}>
-        <button className="btn btn--ghost" onClick={onEdit}>
-          Edit
-        </button>
+      <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
         <button className="btn btn--ghost" onClick={onToggleActive}>
           {t.active ? "Deactivate" : "Reactivate"}
         </button>
-        <button className="btn btn--ghost" onClick={onDelete}>
-          Delete
-        </button>
+        <RowMenu onEdit={onEdit} onDelete={onDelete} />
       </div>
     </div>
   );
@@ -255,16 +251,7 @@ export default function DocumentTypesPage() {
 
   return (
     <>
-      <h2 style={{ marginBottom: 8 }}>Document Types</h2>
-
-      <div className="panel" style={{ marginBottom: 16 }}>
-        <p className="text-secondary" style={{ margin: 0, fontSize: "var(--text-13)" }}>
-          The master repository of document types that may be required across your projects (BOQ, Method Statement,
-          ITP, ...). This list is portfolio-wide and configurable — add, edit, or deactivate types here. Deciding
-          which types apply to a specific project comes in a later gate; this page only manages the repository
-          itself.
-        </p>
-      </div>
+      <h2 style={{ marginBottom: 16 }}>Document Types</h2>
 
       {typeBeingEdited ? (
         <DocumentTypeForm
@@ -308,9 +295,12 @@ export default function DocumentTypesPage() {
       <div>
         {sorted.length === 0 ? (
           <div className="panel empty-state">
-            {documentTypes.length === 0
-              ? "No document types yet. Click “+ Add Document Type” to add the first one."
-              : "No document types match this search/filter."}
+            {documentTypes.length === 0 ? "No document types yet." : "No document types match this search/filter."}
+            {documentTypes.length === 0 ? (
+              <button className="btn btn--ghost empty-state__action" onClick={handleAdd}>
+                + Add Document Type
+              </button>
+            ) : null}
           </div>
         ) : (
           <div className="project-list">

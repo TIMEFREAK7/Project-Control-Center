@@ -210,7 +210,7 @@ function setReactTextareaValue(win, el, value) {
     // Expand the entry with an activity link (2 Aug) to reach its own Details panel.
     var detailsButtons = Array.from(outlet().querySelectorAll("button")).filter((b) => b.textContent.trim() === "Details");
     var cards = Array.from(outlet().querySelectorAll(".project-card"));
-    var cardIdx = cards.findIndex((c) => c.textContent.indexOf("2026-08-02") !== -1);
+    var cardIdx = cards.findIndex((c) => c.textContent.indexOf(win.PCC.dates.formatDate("2026-08-02")) !== -1);
     assert.ok(cardIdx !== -1, "the 2 Aug daily log card wasn't found");
     detailsButtons[cardIdx].click();
     await flush();
@@ -238,12 +238,12 @@ function setReactTextareaValue(win, el, value) {
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
 
-  await check("'+ Log Delay' on an entry WITHOUT a linked activity creates a delay correctly showing 'Schedule Impact Not Yet Assessed'", async () => {
+  await check("'+ Log Delay' on an entry WITHOUT a linked activity creates a delay correctly showing 'Schedule impact not yet assessed'", async () => {
     win.PCC.router.go("dailylog");
     win.PCC.router.render();
     await flush();
     var cards = Array.from(outlet().querySelectorAll(".project-card"));
-    var cardIdx = cards.findIndex((c) => c.textContent.indexOf("2026-08-03") !== -1);
+    var cardIdx = cards.findIndex((c) => c.textContent.indexOf(win.PCC.dates.formatDate("2026-08-03")) !== -1);
     assert.ok(cardIdx !== -1, "the 3 Aug daily log card wasn't found");
     var detailsButtons = Array.from(outlet().querySelectorAll("button")).filter((b) => b.textContent.trim() === "Details");
     detailsButtons[cardIdx].click();
@@ -263,7 +263,7 @@ function setReactTextareaValue(win, el, value) {
     assert.strictEqual(link, undefined, "no snapshot to create — nothing was linked");
 
     var text = outlet().textContent;
-    assert.ok(text.indexOf("Schedule Impact Not Yet Assessed") !== -1, "spec point 5's own required phrasing for a delay with no schedule activity yet");
+    assert.ok(text.indexOf("Schedule impact not yet assessed") !== -1, "spec point 5's own required phrasing for a delay with no schedule activity yet");
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
 

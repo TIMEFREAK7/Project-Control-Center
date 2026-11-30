@@ -81,7 +81,7 @@ function kpiValue(dom, label) {
 
     var text = outlet().textContent;
     assert.ok(text.indexOf("Document Control Dashboard") !== -1);
-    assert.ok(text.indexOf("Nothing to show yet") !== -1);
+    assert.ok(text.indexOf("No document requirements on any active project yet") !== -1);
     assert.strictEqual(thrownErrors.length, 0, "window.onerror captured: " + thrownErrors.join(" | "));
   });
 
@@ -127,13 +127,13 @@ function kpiValue(dom, label) {
   });
 
   await check("the KPI cards show the correct portfolio-wide totals, excluding the archived project's requirement", () => {
-    assert.strictEqual(kpiValue(dom, "TOTAL REQUIREMENTS"), "3", "3 requirements across the two active projects; the archived project's 4th must be excluded");
-    assert.strictEqual(kpiValue(dom, "AVAILABLE"), "33%", "1 of 3 available = 33%");
-    assert.strictEqual(kpiValue(dom, "REQUIRED"), "1");
-    assert.strictEqual(kpiValue(dom, "OVERDUE"), "1");
+    assert.strictEqual(kpiValue(dom, "Total requirements"), "3", "3 requirements across the two active projects; the archived project's 4th must be excluded");
+    assert.strictEqual(kpiValue(dom, "Available"), "33%", "1 of 3 available = 33%");
+    assert.strictEqual(kpiValue(dom, "Required"), "1");
+    assert.strictEqual(kpiValue(dom, "Overdue"), "1");
   });
 
-  await check("Compliance by Project lists both active projects, worst-compliance-first, and never the archived one", () => {
+  await check("Compliance by project lists both active projects, worst-compliance-first, and never the archived one", () => {
     var text = outlet().textContent;
     assert.ok(text.indexOf("Compliance Project A") !== -1);
     assert.ok(text.indexOf("Compliance Project B") !== -1);
@@ -147,7 +147,7 @@ function kpiValue(dom, label) {
     assert.ok(text.indexOf("0 of 1 available (0%)") !== -1, "Project B's own line");
   });
 
-  await check("Compliance by Document Type breaks down BOQ and ITP separately, each combining both projects' requirements correctly", () => {
+  await check("Compliance by document type breaks down BOQ and ITP separately, each combining both projects' requirements correctly", () => {
     var text = outlet().textContent;
     // BOQ: available in Project A, required in Project B => 1 of 2 available (50%).
     assert.ok(text.indexOf("BOQ") !== -1);

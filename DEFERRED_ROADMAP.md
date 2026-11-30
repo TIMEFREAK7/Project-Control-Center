@@ -761,7 +761,7 @@ of each gate. Tests prove nothing broke; they cannot prove it looks right.
   several read by tests). New `test_components_phase7.js` (1/16 on the old build) and
   `shots.js --audit 1` (fails the old build on 10 shots, passes 32/32 now). axe 0.
 
-**Gate 7.5 — Page passes (five separate gates; stop after each).**
+**Gate 7.5 — Page passes (six separate gates; stop after each).**
 Apply 7.2–7.4 and the "one primary action" rule. No new features, no moved data.
 - **7.5a Overview:** Dashboard, My Work, Action Centre, Portfolio, Project Workspace,
   Executive Center. These are also the mirror app's pages. Dashboard: the "Current context"
@@ -774,10 +774,21 @@ Apply 7.2–7.4 and the "one primary action" rule. No new features, no moved dat
   Management, Decision Register, Meetings, Delay & Recovery, Lookahead.
 - **7.5d Cost and supply:** Cost, Commitments, Resources, Vendors, Vendor Performance.
 - **7.5e Documents and system:** Documents, Document Types, Document Control, Storage,
-  Daily Log, Lessons Learned, Knowledge Base, Reports (the screen), Settings.
+  Daily Log, Lessons Learned, Knowledge Base, Reports (the screen), Settings; also Companies &
+  Clients (a real route no 7.5 gate listed; added 2026-11-30 with Aditya's yes).
+- **7.5f Vendor Profile:** the profile screen that opens from the Vendor list (11 tabs,
+  ~1,100 lines, 15 primary buttons), left out of 7.5d. Split from 7.5e (Aditya, 2026-11-30).
 - **Status:** 7.5a done 2026-11-27 (Aditya signed off on the look); 7.5b done 2026-11-28
   (Aditya signed off on the look); 7.5c done 2026-11-28 (Aditya signed off on the
-  look); 7.5d–e open.
+  look); 7.5d done 2026-11-28; 7.5e done 2026-11-30 (Aditya signed off on the look); 7.5f open.
+  7.5e: rows on Daily Log, Lessons Learned, Knowledge Base, Document Types and Companies &
+  Clients use `RowMenu` (new `deleteLabel` prop gives "Archive"); explainer panels and title
+  sentences removed on 7 pages; ~40 labels to sentence case (incl. Daily Log's
+  `toUpperCase()` detail labels); dates via `formatDate` (Daily Log rows, lessons, meeting links,
+  Settings "Today"); Document Control and Storage sections flat, Storage KPIs one strip;
+  empty states with actions (Reports gains one); 3 plurals. **Layout bug found:** Storage's App
+  data rows overflowed at 412 px on a long key; rows now wrap. `styles.css` untouched, mirror
+  unaffected. New `test_documents_system_phase7.js` (5/33 on the old build).
   7.5c: rows on RFI / TQ, Change Orders, Decisions and Meetings are Details + ⋯ (shared
   `RowMenu`; RFI page 17 → 9 buttons with test data); ~40 capitalised labels → sentence case;
   sentences under the title removed (Change Management, Delay & Recovery, Lookahead); empty
