@@ -29,7 +29,8 @@ Phases 8–9 (text lost) · GitHub CI (local pre-push check instead) · pdf.js 4
 enough) · ExcelJS stays 4.4.0 (write-only use) · Resource rate×usage cost (not picked).
 
 ## Architecture (G: Architecture)
-- `src/` is the source; `index.html` is a build artifact, never hand-edit it. New `src/js` files
+- `src/` is the source; `index.html` is a build artifact, never hand-edit it
+  (`.claude/hooks/block-index-html.js` blocks Edit/Write on it). New `src/js` files
   must be added to `JS_ORDER` in `build.js` or they silently don't ship.
 - Goal that never changes: one dependency-free `index.html` that opens from `file://`/`content://`.
   No runtime npm, no CDN, no network.
