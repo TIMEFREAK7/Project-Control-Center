@@ -852,7 +852,9 @@ Apply 7.2–7.4 and the "one primary action" rule. No new features, no moved dat
   destructive action labelled by what it does ("Delete schedule"), never "OK".
 - **Cost to weigh first:** it makes every confirmation asynchronous, and 20 test files stub
   `window.confirm`. Decide with Aditya whether the gain is worth that churn. If not, close it.
-- **Status:** open, conditional.
+- **Status:** closed 2026-12-03 (Aditya's call). Counted that day: 47 `confirm()` calls (19 pages,
+  3 services, `layout.js`) and 20 test files that stub `window.confirm`. Not worth making every
+  delete asynchronous for a better-looking prompt. Native `confirm()` stays.
 
 **Gate 7.7 — Printed reports.**
 - **Why separate:** reports are the only part of this app other people see. They are
@@ -863,7 +865,30 @@ Apply 7.2–7.4 and the "one primary action" rule. No new features, no moved dat
   units. Still `window.print()`, still no PDF library.
 - **Acceptance:** each report type printed to PDF from Chromium, before and after, sent to
   Aditya. `test_report_template_system_e2e.js` and `test_native_print_gate3_e2e.js` green.
-- **Status:** open.
+- **Roadmap vs code (checked 2026-12-03):** the print styles are not in `reportsService.ts`;
+  they are `styles.css`'s `@media print` block (from line ~3004: forces `#000` on `#fff`, `#999`
+  borders) plus `.report-doc` screen rules. `reportsService.ts` adds inline styles, some with
+  literal sizes (`"12px"`). There are four printed outputs, not one: Project status report and
+  Portfolio summary (Reports page, `reportsService.ts`), Project Snapshot (A4 landscape,
+  `.snapshot-doc`) and Management Pack (both `ExecutiveCenter.tsx`).
+- **Agreed scope (Aditya, 2026-12-03):**
+  - In: Inter + the 7.0 neutral scale in print (replacing the all-black override); a title block
+    on every report (project, report name, date via `formatDate`, "Page n of m" via `@page`
+    margin boxes); table header rows repeat on each page, no header orphaned at a page foot;
+    figures and money right-aligned with unit/currency; `reportsService.ts` inline literal
+    sizes onto tokens. Still `window.print()`.
+  - Out: new report types or sections, any PDF library, the Reports screen's on-screen look
+    (7.5e), the Snapshot's layout beyond type and the title block.
+  - Files: `src/css/styles.css` (print block), `react/src/services/reportsService.ts`,
+    `react/src/pages/ExecutiveCenter.tsx`, one new test file, possibly small edits to the two
+    report tests.
+  - Acceptance: the 4 outputs printed to PDF from Chromium, before and after, sent to Aditya;
+    the two report tests green; the new test fails on the old build; full suite in UTC and IST;
+    0 console errors; then merge, zip, HANDOFF.
+  - Risks: page counters come from Chromium (Electron 43 is fine; Android WebView printing is
+    untested); `styles.css` changes, so At a Glance must be rebuilt and checked; the Snapshot's
+    landscape page needs its own before/after.
+- **Status:** open, scope agreed 2026-12-03; next to build.
 
 **Out of scope for Phase 7 unless Aditya reopens them:** a new logo or app icon; charts or
 illustrations that do not exist today; onboarding or sample data; mobile Gantt simplification
@@ -876,7 +901,7 @@ illustrations that do not exist today; onboarding or sample data; mobile Gantt s
 0.1 → 0.2 → **H.1 → H.2 → H.3 → H.4** → 0.3 → 6.1 → 6.4 → 6.3 → then two tracks, one gate at a
 time, never two open at once:
 
-- **Look:** 7.0 → 7.1 → 7.2 → 7.3 → 7.4 → 7.5a–e → 7.7 → (7.6).
+- **Look:** 7.0 → 7.1 → 7.2 → 7.3 → 7.4 → 7.5a–f → 7.7 (7.6 closed 2026-12-03).
 - **Features:** 1.1 → 3.1 → 1.2 → 2.1 → (2.2) → 3.3 → 3.2 → 4.1 → 3.7 → the rest as needed.
 
 Do 7.0–7.4 before any feature gate that adds a new screen or panel, so new UI is built once in

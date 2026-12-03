@@ -15,8 +15,11 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
   146 test files
   (`cd tests && npm test`), green in UTC and IST. Windows installer builds natively on this PC
   (1.10.0 last built).
-- Next in `DEFERRED_ROADMAP.md`: Gate 7.6 (in-app confirm dialogs; conditional, decide the
-  cost with Aditya first), then 7.7 (printed reports). Features track: 1.1.
+- **2026-12-03:** Gate 7.6 closed (Aditya: 47 `confirm()` calls + 20 test files not worth it).
+  Next is **Gate 7.7 (printed reports)**, scope agreed and written in `DEFERRED_ROADMAP.md`'s
+  7.7 section (4 outputs; print styles live in `styles.css`, not `reportsService.ts`). Not
+  started. Start it from this branch (`git branch -m gate-7.6 gate-7.7`; it holds only the
+  index.html hook + docs). Features track: 1.1.
 - Waiting on Aditya: Gate 0.1 (phone check of At a Glance 1.9 + predictive back) and the real
   Storage Management → App data reading (decides Gate 6.2). Aditya will take the storage
   reading once the next Windows .exe is built (end of Phase 7), from that installed app.
