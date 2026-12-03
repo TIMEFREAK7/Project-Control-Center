@@ -17,9 +17,10 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
   (1.10.0 last built).
 - **2026-12-03:** Gate 7.6 closed (Aditya: 47 `confirm()` calls + 20 test files not worth it).
   **Gate 7.7 (printed reports) done and merged**, which ends Phase 7's look track. 147 test files.
-  Next gate: **4.1 (saved Excel column mappings, schema → 68)**, scope agreed and written in
-  `DEFERRED_ROADMAP.md`'s 4.1 section; not started. Aditya parked cost Phase 1 (1.1–1.3) to
-  focus on planning. Still pending outside the roadmap: the Windows .exe (end of Phase 7), after
+  **Gate 4.1 (saved Excel column mappings) done and merged; schema 68.** Aditya parked cost
+  Phase 1 (1.1–1.3) to focus on planning; next gate to scope is a planning one (4.2 MSP/P6
+  resources, or 3.2 delay/EOT draft). **Run the full suite (UTC + IST) with the next gate:** the
+  4.1 phone-layout fix was checked with the two import tests only (Aditya's call). Still pending outside the roadmap: the Windows .exe (end of Phase 7), after
   which Aditya takes the storage reading (Gate 6.2). The `index.html` guard hook is on `main` now (it came with 7.7).
 - Waiting on Aditya: Gate 0.1 (phone check of At a Glance 1.9 + predictive back) and the real
   Storage Management → App data reading (decides Gate 6.2). Aditya will take the storage
@@ -49,6 +50,21 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
 - Open small items: Dashboard's own 7 phone filters stack (Portfolio's `.filter-fold` would fix
   it); Executive Center's "INR 42,00,00,000" wraps in its KPI tile; title still truncates for
   the 4 longest page names at 360 px.
+
+## 2026-12-03 — Gate 4.1: Saved Excel column mappings (schema 68)
+
+- Mapping step: "Remember this mapping for files with these columns". Same headings next time
+  (trimmed, case ignored, same order) skip the step; review shows "Columns matched with your
+  saved mapping" + each column → field, and "Change column mapping". Settings → "Saved import
+  mappings" with Delete. Saving again for the same headings replaces the entry.
+- Code: `store.js` v68 step + default; `scheduleService.ts` (`importHeaderSignature`,
+  `findSavedImportMapping`, `saveImportMapping`, `deleteImportMapping`; `readImportFile` returns
+  `usedSavedMapping`); `Schedule.tsx` ImportPanel; `Settings.tsx`; `PCCImportColumnMapping` type.
+- Fixed (pre-existing): mapping step clipped its picker column at 412 px.
+- Tests: new `test_saved_import_mappings_e2e.js` (4/13 old, 13/13 new); migration test has
+  `FINAL_SCHEMA_VERSION` 68 + a v67 step check. Full suite green before the phone fix only.
+- Shots: `scratch/pcc-4.1/shots.js` (mapping, review, settings); sheets `scratch/pcc-4.1/sheets/`
+  and `sheets3/` (phone fix). Mirror rebuilt on D:, 8/8 identical.
 
 ## 2026-12-03 — Gate 7.7: Printed reports
 

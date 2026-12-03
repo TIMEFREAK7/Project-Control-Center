@@ -438,7 +438,16 @@ and features behind parsers that read untrusted files.
     number); `store.js` is shared with At a Glance, so the mirror must be rebuilt and its 4 tabs
     compared; a template whose headings stay the same but change meaning would map silently,
     which is why the review screen always shows the mapping used.
-- **Status:** open, scope agreed 2026-12-03; next to build.
+- **Status:** done 2026-12-03 (Aditya signed off on the look). Schema 68
+  (`settings.import_column_mappings`; the mapping is stored per column in column order, not by
+  heading, so repeated headings can't collide). `scheduleService.ts`: `importHeaderSignature`,
+  `findSavedImportMapping` (used by `readImportFile`, which then returns `usedSavedMapping`),
+  `saveImportMapping`, `deleteImportMapping`. Headings PCC already recognises never consult a
+  saved mapping. **Layout bug found (pre-existing):** at 412 px the mapping step's picker column
+  was cut off (120/100/160 px column minimums); now shrinkable columns. New
+  `test_saved_import_mappings_e2e.js` (4/13 on the old build). Full suite ran green (UTC + IST)
+  before the phone fix; after it only the two import tests ran, at Aditya's request (next full run
+  with the next gate). Mirror rebuilt (`store.js`): 8/8 tab shots byte-identical.
 
 **Gate 4.2 — MSP XML / P6 XER resource assignment import.**
 - **Build:**
