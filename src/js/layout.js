@@ -264,6 +264,17 @@
     document.documentElement.setAttribute("data-theme", theme);
   }
 
+  // Gate 7.7: paper is light. Printing from dark mode used to leave dark panels and white
+  // headings on the page, so reports print with the light tokens and the screen theme returns after.
+  if (window.addEventListener) {
+    window.addEventListener("beforeprint", function () {
+      document.documentElement.setAttribute("data-theme", "light");
+    });
+    window.addEventListener("afterprint", function () {
+      applyTheme(window.PCC.store.get().settings.theme || "dark");
+    });
+  }
+
   function toggleTheme() {
     var store = window.PCC.store;
     var current = store.get().settings.theme === "dark" ? "light" : "dark";
