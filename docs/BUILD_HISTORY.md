@@ -6957,3 +6957,18 @@ is no longer a box. On a phone, the Documents tab no longer scrolls sideways.
 closes Gate 7.5.
 
 **Not in this gate.** Tab names; the Risks tab still shows raw type and status words.
+## Gate 7.7: Printed reports (2026-12-03)
+
+**What changed for Aditya.** The four printed outputs (Project status report, Portfolio summary,
+Project Snapshot, Management Pack) open with a proper header: what the report is, the project,
+the client, and the dates in the app's format. Every sheet says "Page n of m". Printing from dark
+mode now gives a white page like light mode. Long tables run onto the next sheet with their
+header row repeated, instead of whole sections jumping and leaving half-empty pages. Figures and
+money sit right-aligned, and the portfolio's total contract value is one figure per currency.
+The "1-page" Snapshot now really is one page (it printed on three), and the portfolio report no
+longer prints a blank last page.
+
+**Decided along the way (Aditya).** Gate 7.6 (in-app confirm dialogs) was closed instead of built.
+
+**Not in this gate.** The Management Pack's S-curve chart (goes past 100%, no grid lines); dates
+inside report tables are still shown as YYYY-MM-DD.

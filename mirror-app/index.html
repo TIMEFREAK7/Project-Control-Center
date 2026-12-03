@@ -3025,14 +3025,50 @@ td .status-badge--info::before { background-color: var(--text-secondary); }
   #page-outlet {
     display: block !important;
     width: 100% !important;
+    min-height: 0 !important; /* Gate 7.7: 100vh here printed a blank last sheet */
     margin: 0 !important;
     padding: 0 !important;
     background: #fff !important;
   }
 
+  /* Gate 7.7: the page's own screen heading ("Reports", "Project Executive Center") is not part
+     of the report; it also pushed the landscape Snapshot onto a second sheet. */
+  #page-outlet h2.focus-mode-hide {
+    display: none !important;
+  }
+
+  /* body is a full page tall on screen; any margin below the report then spilled a blank sheet. */
+  html,
+  body {
+    height: auto !important;
+  }
+  .report-doc > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* The panel a report sits in on screen is not part of the paper. */
+  .panel:has(.report-doc) {
+    border: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Colours come from the light tokens: layout.js switches to the light theme on beforeprint. */
   .report-doc {
-    color: #000 !important;
-    background: #fff !important;
+    color: var(--text-primary);
+    background: #fff;
+  }
+
+  @page {
+    size: A4;
+    margin: 14mm 12mm 16mm;
+    @bottom-right {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: var(--font-body);
+      font-size: var(--text-xs);
+      color: var(--text-secondary);
+    }
   }
 
   /* Gate 9 (Project Executive Center): the one-page Project Snapshot is meant for A4
@@ -3047,34 +3083,51 @@ td .status-badge--info::before { background-color: var(--text-secondary); }
   .snapshot-doc {
     page: snapshot-page;
   }
-
-  .report-doc * {
-    color: #000 !important;
-    background: transparent !important;
-    border-color: #999 !important;
+  /* Gate 7.7: tighter rows so the one-page Snapshot stays on one sheet. */
+  /* In the Management Pack the landscape sheet forces a break, which stranded this heading at the
+     foot of the previous sheet; the snapshot's own title block names it. */
+  .report-doc__section:has(> .snapshot-doc) > h3 {
+    display: none;
   }
-
-  .report-doc table {
-    width: 100%;
-    border-collapse: collapse;
+  .report-doc.snapshot-doc th,
+  .report-doc.snapshot-doc td {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+  .report-doc.snapshot-doc .report-doc__section,
+  .report-doc.snapshot-doc .report-doc__titleblock {
+    margin-bottom: var(--space-2);
+    padding-bottom: var(--space-2);
+  }
+  .report-doc.snapshot-doc h3 {
+    margin-bottom: var(--space-1);
   }
 
   .report-doc th,
   .report-doc td {
-    border: 1px solid #999;
-    padding: 4px 6px;
     font-size: var(--text-xs);
-    text-align: left;
   }
 
-  .report-doc h2,
-  .report-doc h3 {
+  /* Long tables run on: the header row repeats on every sheet, rows never split, and a heading
+     or header row is never left alone at the foot of a sheet. Sections no longer jump whole to
+     the next sheet (that left half-empty pages). */
+  .report-doc thead {
+    display: table-header-group;
     break-after: avoid;
   }
-
-  .report-doc__section {
+  .report-doc tr {
     break-inside: avoid;
-    margin-bottom: 16px;
+  }
+  .report-doc tbody tr:first-child {
+    break-before: avoid;
+  }
+  .report-doc h2,
+  .report-doc h3,
+  .report-doc__titleblock {
+    break-after: avoid;
+  }
+  .report-doc__section {
+    margin-bottom: var(--space-4);
   }
 }
 
@@ -3108,6 +3161,49 @@ td .status-badge--info::before { background-color: var(--text-secondary); }
   padding: 4px 6px;
   border-bottom: 1px solid var(--divider);
   font-size: var(--text-12);
+}
+
+/* Gate 7.7: figures right-aligned in tabular digits; the title block every report opens with. */
+.report-doc th.num,
+.report-doc td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-doc__section h3 {
+  margin-bottom: var(--space-2);
+}
+
+.report-doc__note {
+  font-size: var(--text-12);
+  margin: var(--space-1) 0 0;
+}
+
+.report-doc__titleblock {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  border-bottom: 2px solid var(--text-primary);
+}
+
+.report-doc__titleblock h2 {
+  margin: 2px 0;
+}
+
+.report-doc__kind,
+.report-doc__meta {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.report-doc__logo {
+  max-height: 48px;
+  max-width: 160px;
+  object-fit: contain;
 }
 
 /* Small, mirror-app-specific additions on top of the real, reused src/css/styles.css --

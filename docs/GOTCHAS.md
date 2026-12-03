@@ -928,3 +928,14 @@ rows show their project's currency and tiles show "INR … · USD …". The port
 divide summed money, so they show "—" with a one-line explanation when currencies differ (the
 per-project CPI/SPI below are unaffected). Cost money also shows whole units now; the engines'
 figures are unchanged. Rule: never add money across projects without grouping by currency.
+## Printed reports and the screen theme (Gate 7.7, 2026-12-03)
+
+Before 7.7 the print stylesheet forced every report element to `#000` on transparent with `#999`
+borders, because a report printed from dark mode otherwise carried the dark theme's light text
+onto white paper. That override also flattened every grey, and it missed the panel around the
+report, so dark mode still printed a black frame and a white page heading. 7.7 instead switches
+`<html data-theme>` to `light` on `beforeprint` (and back on `afterprint`, in `layout.js`), so the
+whole page prints with the real light tokens. Two more print traps found the same day: `html` and
+`body` are full-viewport tall on screen, so any margin below a report spilled a blank last sheet
+(`height: auto` in print); and a CSS named page (`.snapshot-doc { page: snapshot-page }`) always
+starts a new sheet, so any visible element before it (the page's screen heading) took sheet 1 alone.

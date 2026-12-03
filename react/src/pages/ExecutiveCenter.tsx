@@ -46,6 +46,7 @@ import type {
   NamedRef,
 } from "../types/pcc";
 import { formatDate } from "../utils/localDate";
+import { numericColumns } from "../services/reportsService";
 
 // ===== Small shared pieces =====
 
@@ -1583,12 +1584,15 @@ function WeeklyReviewsTab({ data, ctx, health, onProjectChanged }: { data: PCCSt
 // ===== Output tab: Project Snapshot + Management Pack =====
 
 function ReportTable({ headers, rows }: { headers: string[]; rows: (string | number | undefined)[][] }) {
+  var numeric = numericColumns(rows);
   return (
     <table>
       <thead>
         <tr>
-          {headers.map((h) => (
-            <th key={h}>{h}</th>
+          {headers.map((h, i) => (
+            <th key={h} className={numeric[i] ? "num" : undefined}>
+              {h}
+            </th>
           ))}
         </tr>
       </thead>
@@ -1596,7 +1600,9 @@ function ReportTable({ headers, rows }: { headers: string[]; rows: (string | num
         {rows.map((r, i) => (
           <tr key={i}>
             {r.map((cell, ci) => (
-              <td key={ci}>{cell}</td>
+              <td key={ci} className={numeric[ci] ? "num" : undefined}>
+                {cell}
+              </td>
             ))}
           </tr>
         ))}
@@ -1637,6 +1643,13 @@ function LogoImg({ data, style }: { data: PCCStoreData; style?: React.CSSPropert
   return <img style={Object.assign({ maxHeight: 48, maxWidth: 160, objectFit: "contain" }, style)} src={src} alt="" />;
 }
 
+// Gate 7.7: the title block's meta line (client, data date, generated), dates in the app's format.
+function reportMeta(ctx: PopulatedProjectContext): string {
+  return [ctx.project.client || "", "Data date " + (ctx.schedule && ctx.schedule.data_date ? formatDate(ctx.schedule.data_date) : "—"), "Generated " + formatDate(today())]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 interface ReportDocProps {
   data: PCCStoreData;
   ctx: PopulatedProjectContext;
@@ -1647,12 +1660,11 @@ interface ReportDocProps {
 function ProjectSnapshotDoc({ data, ctx, health, diagnostics }: ReportDocProps) {
   return (
     <div className="report-doc snapshot-doc">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "var(--space-3)", marginBottom: "var(--space-3)" }}>
+      <div className="report-doc__titleblock">
         <div>
-          <h2 style={{ marginBottom: 2 }}>{ctx.project.name || "(unnamed project)"}</h2>
-          <p className="text-secondary" style={{ fontSize: "var(--text-xs)", margin: 0 }}>
-            Project Snapshot · {ctx.project.client || ""} · Data Date {ctx.schedule ? ctx.schedule.data_date : "—"} · Generated {today()}
-          </p>
+          <p className="report-doc__kind">Project snapshot</p>
+          <h2>{ctx.project.name || "(unnamed project)"}</h2>
+          <p className="report-doc__meta">{reportMeta(ctx)}</p>
         </div>
         <LogoImg data={data} />
         <div style={{ textAlign: "right", flexShrink: 0 }}>
@@ -1753,10 +1765,19 @@ function ManagementPackDoc({ data, ctx, health, diagnostics, sections }: ReportD
           <h1 style={{ marginBottom: 6 }}>{p.name || "(unnamed project)"}</h1>
           <p className="text-secondary">Management Pack</p>
           <p className="text-secondary" style={{ fontSize: "var(--text-12)" }}>
-            {data.settings.company_name || ""} · Generated {today()} · Data Date {ctx.schedule ? ctx.schedule.data_date : "—"}
+            {[data.settings.company_name || "", reportMeta(ctx)].filter(Boolean).join(" · ")}
           </p>
         </div>
-      ) : null}
+      ) : (
+        <div className="report-doc__titleblock">
+          <div>
+            <p className="report-doc__kind">Management pack</p>
+            <h2>{p.name || "(unnamed project)"}</h2>
+            <p className="report-doc__meta">{reportMeta(ctx)}</p>
+          </div>
+          <LogoImg data={data} />
+        </div>
+      )}
 
       {sections.summary ? (
         <ReportSection title="Executive Summary">

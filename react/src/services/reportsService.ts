@@ -11,7 +11,7 @@
  * the assembled report document itself is this escape hatch).
  */
 import type { PCCStoreData, PCCProject, PCCReportTemplate } from "../types/pcc";
-import { localTodayIso } from "../utils/localDate";
+import { localTodayIso, formatDate } from "../utils/localDate";
 import { plural } from "../utils/plural";
 
 export var SEVERITY_MATRIX: { [probability: string]: { [impact: string]: string } } = {
@@ -72,9 +72,7 @@ function withinReportDayWindow(dateStr: string | undefined, days: string | undef
 function renderLogoImg(data: PCCStoreData): HTMLImageElement | null {
   if (!data.settings.company_logo_filename) return null;
   var img = document.createElement("img");
-  img.style.maxHeight = "48px";
-  img.style.maxWidth = "160px";
-  img.style.objectFit = "contain";
+  img.className = "report-doc__logo";
   img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'%3E%3C/svg%3E";
   window.PCC.blobStore
     .getBlob("company_logo")
@@ -109,27 +107,65 @@ function sectionEl(titleText: string): HTMLDivElement {
   section.className = "report-doc__section";
   var h3 = document.createElement("h3");
   h3.textContent = titleText;
-  h3.style.marginBottom = "6px";
   section.appendChild(h3);
   return section;
 }
 
 function emptyNote(text: string): HTMLParagraphElement {
   var p = document.createElement("p");
-  p.className = "text-secondary";
-  p.style.fontSize = "12px";
-  p.style.margin = "4px 0 0";
+  p.className = "text-secondary report-doc__note";
   p.textContent = text;
   return p;
 }
 
+// Gate 7.7: a figure is a number, optionally with a currency code before it or %, "day"/"days"
+// or a bracketed count after it ("INR 4,20,00,000", "61%", "6 days", "5 (2)").
+var FIGURE = /^(?:[A-Z]{3} )?[-+−]?[\d,]+(?:\.\d+)?(?:%| days?)?(?: \(\d+\))?$/;
+
+/** Which columns hold only figures (blank and "—" allowed), so they can be right-aligned. */
+export function numericColumns(rows: (string | number | undefined | null)[][]): boolean[] {
+  var width = rows.reduce(function (w, r) {
+    return Math.max(w, r.length);
+  }, 0);
+  var out: boolean[] = [];
+  for (var c = 0; c < width; c++) {
+    var cells = rows
+      .map(function (r) {
+        return r[c] === undefined || r[c] === null ? "" : String(r[c]).trim();
+      })
+      .filter(function (s) {
+        return s !== "" && s !== "—";
+      });
+    out.push(cells.length > 0 && cells.every(function (s) {
+      return FIGURE.test(s);
+    }));
+  }
+  return out;
+}
+
+/** The block at the top of every printed report: what it is, its subject, and when it was made. */
+export function titleBlockEl(kind: string, subject: string, meta: string[], logo: HTMLElement | null): HTMLDivElement {
+  var block = document.createElement("div");
+  block.className = "report-doc__titleblock";
+  var text = document.createElement("div");
+  text.innerHTML =
+    "<p class='report-doc__kind'>" + esc(kind) + "</p>" +
+    "<h2>" + esc(subject) + "</h2>" +
+    "<p class='report-doc__meta'>" + meta.filter(Boolean).map(esc).join(" · ") + "</p>";
+  block.appendChild(text);
+  if (logo) block.appendChild(logo);
+  return block;
+}
+
 function table(headers: string[], rows: string[][]): HTMLTableElement {
+  var numeric = numericColumns(rows);
   var t = document.createElement("table");
   var thead = document.createElement("thead");
   var trh = document.createElement("tr");
-  headers.forEach(function (h) {
+  headers.forEach(function (h, i) {
     var th = document.createElement("th");
     th.textContent = h;
+    if (numeric[i]) th.className = "num";
     trh.appendChild(th);
   });
   thead.appendChild(trh);
@@ -137,9 +173,10 @@ function table(headers: string[], rows: string[][]): HTMLTableElement {
   var tbody = document.createElement("tbody");
   rows.forEach(function (r) {
     var tr = document.createElement("tr");
-    r.forEach(function (cell) {
+    r.forEach(function (cell, i) {
       var td = document.createElement("td");
       td.innerHTML = cell;
+      if (numeric[i]) td.className = "num";
       tr.appendChild(td);
     });
     tbody.appendChild(tr);
@@ -157,20 +194,9 @@ export function buildProjectReport(
   var doc = document.createElement("div");
   doc.className = "report-doc";
 
-  var header = document.createElement("div");
-  header.style.marginBottom = "18px";
-  header.style.display = "flex";
-  header.style.justifyContent = "space-between";
-  header.style.alignItems = "flex-start";
-  header.style.gap = "16px";
-  var headerText = document.createElement("div");
-  headerText.innerHTML =
-    "<h2 style='margin-bottom:2px'>" + esc(project.name || "(unnamed project)") + "</h2>" +
-    "<p class='text-secondary' style='font-size:12px;margin:0'>Project Status Report · Generated " + today() + "</p>";
-  header.appendChild(headerText);
-  var logoImg = renderLogoImg(data);
-  if (logoImg) header.appendChild(logoImg);
-  doc.appendChild(header);
+  doc.appendChild(
+    titleBlockEl("Project status report", project.name || "(unnamed project)", [project.client || "", "Generated " + formatDate(today())], renderLogoImg(data))
+  );
 
   if (sections.overview) {
     var overview = sectionEl("Overview");
@@ -457,20 +483,14 @@ export function buildPortfolioReport(data: PCCStoreData, sections: { [key: strin
   var doc = document.createElement("div");
   doc.className = "report-doc";
 
-  var header = document.createElement("div");
-  header.style.marginBottom = "18px";
-  header.style.display = "flex";
-  header.style.justifyContent = "space-between";
-  header.style.alignItems = "flex-start";
-  header.style.gap = "16px";
-  var headerText = document.createElement("div");
-  headerText.innerHTML =
-    "<h2 style='margin-bottom:2px'>Portfolio Summary Report</h2>" +
-    "<p class='text-secondary' style='font-size:12px;margin:0'>Generated " + today() + " · " + data.projects.length + " projects</p>";
-  header.appendChild(headerText);
-  var logoImg = renderLogoImg(data);
-  if (logoImg) header.appendChild(logoImg);
-  doc.appendChild(header);
+  doc.appendChild(
+    titleBlockEl(
+      "Portfolio summary report",
+      data.settings.company_name || "Portfolio",
+      [plural(data.projects.length, "project"), "Generated " + formatDate(today())],
+      renderLogoImg(data)
+    )
+  );
 
   var activeProjects = data.projects.filter(function (p) {
     return !p.archived;
@@ -494,9 +514,19 @@ export function buildPortfolioReport(data: PCCStoreData, sections: { [key: strin
   }
 
   if (sections.kpis) {
-    var totalContractValue = activeProjects.reduce(function (sum, p) {
-      return sum + (Number(p.contract_value) || 0);
-    }, 0);
+    // Gate 7.7: one figure per currency, never one sum across currencies (same rule as Cost, 7.5d).
+    var contractByCurrency: { [currency: string]: number } = {};
+    activeProjects.forEach(function (p) {
+      var cur = p.currency || "";
+      contractByCurrency[cur] = (contractByCurrency[cur] || 0) + (Number(p.contract_value) || 0);
+    });
+    var totalContractValue =
+      Object.keys(contractByCurrency)
+        .sort()
+        .map(function (cur) {
+          return fmtMoney(contractByCurrency[cur], cur);
+        })
+        .join(" · ") || "0";
     var statusCounts: { [key: string]: number } = {};
     activeProjects.forEach(function (p) {
       statusCounts[p.status || ""] = (statusCounts[p.status || ""] || 0) + 1;
@@ -506,7 +536,7 @@ export function buildPortfolioReport(data: PCCStoreData, sections: { [key: strin
       table(
         ["Metric", "Value"],
         [
-          ["Total Contract Value (active projects)", esc(totalContractValue.toLocaleString())],
+          ["Total Contract Value (active projects)", esc(totalContractValue)],
           ["On Track", String(statusCounts.on_track || 0)],
           ["At Risk", String(statusCounts.at_risk || 0)],
           ["Critical", String(statusCounts.critical || 0)],
