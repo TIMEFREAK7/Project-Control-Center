@@ -6972,3 +6972,6 @@ longer prints a blank last page.
 
 **Not in this gate.** The Management Pack's S-curve chart (goes past 100%, no grid lines); dates
 inside report tables are still shown as YYYY-MM-DD.
+**Follow-up the same day.** Dates inside the printed tables now read like the rest of the app,
+and the Management Pack's progress chart has its grid lines and no longer shoots past 100% when
+an activity's finish date is before its start date.

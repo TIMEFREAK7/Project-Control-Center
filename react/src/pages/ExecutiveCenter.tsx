@@ -320,7 +320,10 @@ interface SCurveChartProps {
 }
 
 function SCurveChart({ activities, referenceDate, todayIso, snapshots }: SCurveChartProps) {
-  var dated = activities.filter((a): a is PCCActivity & { planned_start: string; planned_finish: string } => !!a.planned_start && !!a.planned_finish);
+  // A finish before its start (bad import or typing) gave a negative weight and pushed the curve past 100%.
+  var dated = activities.filter(
+    (a): a is PCCActivity & { planned_start: string; planned_finish: string } => !!a.planned_start && !!a.planned_finish && a.planned_finish >= a.planned_start
+  );
   if (dated.length === 0) return <NoDataNote text="No activities with planned dates yet." />;
   var diffDays = window.PCC.scheduleGanttLayout.diffDays;
   var addDays = window.PCC.scheduleGanttLayout.addDays;
@@ -374,7 +377,7 @@ function SCurveChart({ activities, referenceDate, todayIso, snapshots }: SCurveC
           var y = yFor(pct);
           return (
             <g key={pct}>
-              <line x1={padL} y1={y} x2={width - 10} y2={y} stroke="var(--grid-line)" strokeWidth={1} />
+              <line x1={padL} y1={y} x2={width - 10} y2={y} stroke="var(--divider)" strokeWidth={1} />
               <text x={2} y={y + 3} fontSize={9} fill="var(--text-secondary)">
                 {pct}%
               </text>
@@ -1643,6 +1646,11 @@ function LogoImg({ data, style }: { data: PCCStoreData; style?: React.CSSPropert
   return <img style={Object.assign({ maxHeight: 48, maxWidth: 160, objectFit: "contain" }, style)} src={src} alt="" />;
 }
 
+/** A date for a report cell, in the app's format; "—" when there is none. */
+function shownDate(value: string | null | undefined): string {
+  return formatDate(value) || "—";
+}
+
 // Gate 7.7: the title block's meta line (client, data date, generated), dates in the app's format.
 function reportMeta(ctx: PopulatedProjectContext): string {
   return [ctx.project.client || "", "Data date " + (ctx.schedule && ctx.schedule.data_date ? formatDate(ctx.schedule.data_date) : "—"), "Generated " + formatDate(today())]
@@ -1683,8 +1691,8 @@ function ProjectSnapshotDoc({ data, ctx, health, diagnostics }: ReportDocProps) 
               ["Status", ctx.project.status || "—"],
               ["Overall Progress", fmtPct(ctx.project.progress)],
               ["Schedule Progress", fmtPct(ctx.scheduleProgressPct)],
-              ["Planned Finish", ctx.plannedFinish || "—"],
-              ["Forecast Finish", ctx.forecastFinish || "—"],
+              ["Planned Finish", shownDate(ctx.plannedFinish)],
+              ["Forecast Finish", shownDate(ctx.forecastFinish)],
               ["Project Manager", ctx.project.project_manager || "—"],
             ]}
           />
@@ -1706,7 +1714,7 @@ function ProjectSnapshotDoc({ data, ctx, health, diagnostics }: ReportDocProps) 
           {ctx.upcomingMilestones.length === 0 ? (
             <ReportEmptyNote text="No upcoming milestones." />
           ) : (
-            <ReportTable headers={["Milestone", "Date"]} rows={ctx.upcomingMilestones.slice(0, 6).map((m) => [m.name, m.date])} />
+            <ReportTable headers={["Milestone", "Date"]} rows={ctx.upcomingMilestones.slice(0, 6).map((m) => [m.name, shownDate(m.date)])} />
           )}
         </ReportSection>
       </div>
@@ -1840,7 +1848,7 @@ function ManagementPackDoc({ data, ctx, health, diagnostics, sections }: ReportD
                   ["Total Activities", String(ctx.totalActivityCount)],
                   ["Completed", String(ctx.completedActivityCount)],
                   ["Critical Path Activities", String(ctx.criticalActivities.length)],
-                  ["Forecast Finish", ctx.forecastFinish || "—"],
+                  ["Forecast Finish", shownDate(ctx.forecastFinish)],
                   ["Schedule Variance", ctx.forecastVarianceDays == null ? "—" : (ctx.forecastVarianceDays > 0 ? "+" : "") + ctx.forecastVarianceDays + " day(s)"],
                 ]}
               />
@@ -1864,7 +1872,7 @@ function ManagementPackDoc({ data, ctx, health, diagnostics, sections }: ReportD
             <ReportTable
               headers={["Metric", "Value"]}
               rows={[
-                ["Status Date", ctx.schedule.data_date || "—"],
+                ["Status Date", shownDate(ctx.schedule.data_date)],
                 ["Out of Sequence Activities", String(ctx.outOfSequenceActivities.length)],
                 ["Forecast to Finish Late", String(ctx.forecastLateActivities.length)],
                 ["Captured Baselines", String(ctx.baselineCount)],
@@ -1921,7 +1929,7 @@ function ManagementPackDoc({ data, ctx, health, diagnostics, sections }: ReportD
             return allMilestones.length === 0 ? (
               <ReportEmptyNote text="No milestones defined." />
             ) : (
-              <ReportTable headers={["Milestone", "Date", "Status"]} rows={allMilestones.map((a) => [a.name, a.planned_start || "—", ACTIVITY_STATUS_LABEL_MAP[a.status || ""] || a.status])} />
+              <ReportTable headers={["Milestone", "Date", "Status"]} rows={allMilestones.map((a) => [a.name, shownDate(a.planned_start), ACTIVITY_STATUS_LABEL_MAP[a.status || ""] || a.status])} />
             );
           })()}
         </ReportSection>
@@ -2035,7 +2043,7 @@ function ManagementPackDoc({ data, ctx, health, diagnostics, sections }: ReportD
           {ctx.overdueMeetingActions.length === 0 ? (
             <ReportEmptyNote text="No outstanding meeting actions." />
           ) : (
-            <ReportTable headers={["Meeting", "Action", "Due"]} rows={ctx.overdueMeetingActions.map((a) => [a.meetingTitle, a.description, a.dueDate])} />
+            <ReportTable headers={["Meeting", "Action", "Due"]} rows={ctx.overdueMeetingActions.map((a) => [a.meetingTitle, a.description, shownDate(a.dueDate)])} />
           )}
         </ReportSection>
       ) : null}

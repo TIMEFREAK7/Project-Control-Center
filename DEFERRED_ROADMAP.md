@@ -896,9 +896,11 @@ Apply 7.2–7.4 and the "one primary action" rule. No new features, no moved dat
   currency. **Found in the before PDFs (pre-existing):** the "1-page" Snapshot printed on 3 sheets
   (screen heading on sheet 1, then the named landscape page); a blank last sheet (`html/body` full
   height); from dark mode a dark frame and white heading; the Pack's "Project Snapshot" heading
-  stranded; portrait pages had no margin. All fixed. **Found, not fixed:** the Pack's S-curve goes
-  past 100% and has no grid (`--grid-line` is undefined; the Schedule Gantt uses it too); dates
-  inside report tables are still ISO. New `test_printed_reports_phase7.js` (2/13 on the old
+  stranded; portrait pages had no margin. All fixed. **Follow-up the same day (Aditya's yes):**
+  dates inside report tables via `formatDate`; the S-curve skips activities whose finish is before
+  their start (they gave a negative weight and pushed the curve past 100%) and draws its grid with
+  `--divider`. Still open: `--grid-line` is undefined, so the Schedule Gantt has no tick grid lines.
+  New `test_printed_reports_phase7.js` (2/13 on the old build; follow-up checks 3/16 on the 7.7
   build). Mirror rebuilt: 8/8 tab shots byte-identical.
 
 **Out of scope for Phase 7 unless Aditya reopens them:** a new logo or app icon; charts or

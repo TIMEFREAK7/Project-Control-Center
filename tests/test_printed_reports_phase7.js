@@ -78,13 +78,15 @@ const setSelect = (win, select, value) => {
   let riverside;
   S.update((d) => {
     d.settings.theme = "dark";
-    riverside = S.newProject({ name: "Riverside Tower", client: "Riverside Developers", currency: "INR", contract_value: 4200000, status: "on_track" });
+    riverside = S.newProject({ name: "Riverside Tower", client: "Riverside Developers", currency: "INR", contract_value: 4200000, status: "on_track", start_date: "2026-03-01", finish_date: "2027-09-30" });
     d.projects.push(riverside);
     d.projects.push(S.newProject({ name: "Harbour Hub", currency: "USD", contract_value: 1850000, status: "at_risk" }));
     d.change_orders.push(S.newChangeOrder({ project_id: riverside.id, number: "CO-001", title: "Extra waterproofing", cost_impact_amount: 185000, schedule_impact_days: 6, status: "approved" }));
     const s = S.newSchedule({ project_id: riverside.id, name: "Rev 2", status: "active", data_date: "2026-11-20" });
     d.schedules.push(s);
     d.activities.push(S.newActivity({ project_id: riverside.id, schedule_id: s.id, name: "Piling", activity_type: "task", duration: 10, planned_start: "2026-11-01", planned_finish: "2026-11-14" }));
+    // Finish before start (a bad import): used to give the S-curve a negative weight.
+    d.activities.push(S.newActivity({ project_id: riverside.id, schedule_id: s.id, name: "Handover", activity_type: "milestone", duration: 0, planned_start: "2026-11-08", planned_finish: "2026-05-15" }));
   });
   win.PCC.layout.refreshTitleBlock();
   await flush();
@@ -106,6 +108,11 @@ const setSelect = (win, select, value) => {
     assert.strictEqual(tb.querySelector("h2").textContent, "Riverside Tower");
     const meta = tb.querySelector(".report-doc__meta").textContent;
     assert.ok(meta.includes("Riverside Developers") && meta.includes("Generated " + todayShown()), "meta: " + meta);
+  });
+  await check("dates inside report tables are in the app's format, not YYYY-MM-DD", () => {
+    const row = Array.from(outlet().querySelectorAll(".report-doc tr")).find((tr) => tr.textContent.startsWith("Finish Date"));
+    assert.strictEqual(row.querySelectorAll("td")[1].textContent, win.PCC.dates.formatDate("2027-09-30"));
+    assert.ok(!/\b20\d\d-\d\d-\d\d\b/.test(outlet().querySelector(".report-doc").textContent), "an ISO date is still shown");
   });
   await check("figure columns are right-aligned (.num); text columns are not", () => {
     const co = Array.from(outlet().querySelectorAll(".report-doc table")).find((t) => t.textContent.includes("CO-001"));
@@ -154,6 +161,17 @@ const setSelect = (win, select, value) => {
     const tb = pack.querySelector(":scope > .report-doc__titleblock");
     assert.ok(tb, "no title block when the cover is off");
     assert.strictEqual(tb.querySelector(".report-doc__kind").textContent, "Management pack");
+  });
+
+  await check("Pack dates (status date) are in the app's format", () => {
+    const row = Array.from(outlet().querySelectorAll(".report-doc tr")).find((tr) => tr.textContent.startsWith("Status Date"));
+    assert.strictEqual(row.querySelectorAll("td")[1].textContent, win.PCC.dates.formatDate("2026-11-20"));
+  });
+  await check("S-curve leaves out an activity that finishes before it starts, and its grid uses a real token", () => {
+    const section = Array.from(outlet().querySelectorAll(".report-doc__section")).find((s) => s.querySelector("h3") && s.querySelector("h3").textContent.startsWith("Progress Summary"));
+    assert.ok(section, "S-curve section missing");
+    assert.ok(/across 1 dated activity/.test(section.textContent), "caption: " + section.textContent.slice(0, 160));
+    assert.ok(!section.innerHTML.includes("--grid-line"), "grid still uses the undefined --grid-line");
   });
 
   await check("no errors thrown", () => assert.deepStrictEqual(errors, []));
