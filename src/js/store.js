@@ -138,7 +138,7 @@
   window.PCC = window.PCC || {};
 
   var LOCAL_STORAGE_KEY = "pcc_local_data_v1";
-  var SCHEMA_VERSION = 67;
+  var SCHEMA_VERSION = 68;
 
   // Gate H.2: data from a NEWER build (higher schema_version) is refused everywhere, never
   // migrated or saved over. Three apps ship on separate schedules, so an older build will
@@ -166,6 +166,11 @@
         // Schema v67: "" = Automatic (this device's clock); otherwise an IANA zone. See
         // window.PCC.dates at the top of this file.
         time_zone: "",
+        // Schema v68 (Gate 4.1): Excel schedule import column mappings the user chose to
+        // remember. Each: { signature, headers, mapping (canonical key or "" per column, in
+        // column order), saved_at }. An import whose headers give the same signature skips
+        // the mapping step. See scheduleService.ts.
+        import_column_mappings: [],
         // UI/UX Overhaul, Gate 2 (Global Navigation): whether the desktop/laptop/tablet
         // sidebar is showing its icon-rail collapsed state. Manual toggle only, no
         // per-tier auto-collapse — same value applies at every width down to mobile,
@@ -3421,6 +3426,13 @@
       // a zone in Settings.
       if (loaded.settings && loaded.settings.time_zone === undefined) loaded.settings.time_zone = "";
       loaded.schema_version = 67;
+    }
+
+    if (loaded.schema_version < 68) {
+      // Gate 4.1: saved Excel import column mappings. Every existing install starts with none,
+      // so every import behaves exactly as before until the user ticks "Remember this mapping".
+      if (loaded.settings && !Array.isArray(loaded.settings.import_column_mappings)) loaded.settings.import_column_mappings = [];
+      loaded.schema_version = 68;
     }
 
     // Final safety net, after every versioned step: any top-level collection or settings/meta

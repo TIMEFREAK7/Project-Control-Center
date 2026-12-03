@@ -50,6 +50,7 @@ import {
   getImportMappingTargets,
   readImportFile,
   applyColumnMappingAndReview,
+  saveImportMapping,
   commitImport,
   exportMspXml,
   exportP6Xer,
@@ -2170,6 +2171,9 @@ function ImportPanel({ data, projectId, onDone, onImported }: ImportPanelProps) 
   const [parsed, setParsed] = useState<ParsedScheduleImport | null>(null);
   const [sourceType, setSourceType] = useState<string | null>(null);
   const [committing, setCommitting] = useState(false);
+  // Gate 4.1: remember the picked mapping for files with these exact headings.
+  const [rememberMapping, setRememberMapping] = useState(false);
+  const [usedSavedMapping, setUsedSavedMapping] = useState(false);
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files && e.target.files[0];
@@ -2182,10 +2186,14 @@ function ImportPanel({ data, projectId, onDone, onImported }: ImportPanelProps) 
         setScheduleName(result.scheduleName);
         setDuplicateMatches(result.duplicateMatches);
         setDuplicateAcknowledged(false);
-        if (result.needsManualMapping) {
+        setUsedSavedMapping(!!result.usedSavedMapping);
+        setRememberMapping(false);
+        if (result.needsManualMapping || result.usedSavedMapping) {
           setHeaders(result.headers || []);
           setRawRows(result.rawRows || []);
           setColumnMapping(result.columnMapping || {});
+        }
+        if (result.needsManualMapping) {
           setStep("mapping");
         } else {
           setParsed(result.parsed);
@@ -2256,7 +2264,7 @@ function ImportPanel({ data, projectId, onDone, onImported }: ImportPanelProps) 
           Some column headers in <strong>{importFile ? importFile.name : "this file"}</strong> didn't match PCC's expected names. Match each uploaded column to a PCC field below, or leave it as
           “— Ignore this column —”. <strong>Activity ID</strong> and <strong>Activity Name</strong> (marked *) are required for a row to import.
         </p>
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(120px, 1fr) minmax(100px, 1fr) minmax(160px, 1.2fr)", gap: "var(--space-2) var(--space-3)", alignItems: "center", marginBottom: "var(--space-3)", maxHeight: 360, overflowY: "auto" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.3fr)" /* Gate 4.1: the old 120/100/160 px minimums clipped the picker on a phone */, gap: "var(--space-2) var(--space-3)", alignItems: "center", marginBottom: "var(--space-3)", maxHeight: 360, overflowY: "auto" }}>
           <div className="text-secondary" style={{ fontSize: "var(--text-xs)", fontWeight: 600, letterSpacing: "0.4px" }}>
             UPLOADED COLUMN
           </div>
@@ -2277,6 +2285,7 @@ function ImportPanel({ data, projectId, onDone, onImported }: ImportPanelProps) 
                 </div>
                 <select
                   aria-label={"Map column " + (String(h || "").trim() || i + 1)}
+                  style={{ width: "100%", minWidth: 0 }}
                   value={columnMapping[i] || ""}
                   onChange={(e) => setColumnMapping((prev) => Object.assign({}, prev, { [i]: e.target.value }))}
                 >
@@ -2302,11 +2311,17 @@ function ImportPanel({ data, projectId, onDone, onImported }: ImportPanelProps) 
             {missingRequired.length === 1 ? "it" : "them"}.
           </p>
         ) : null}
+        <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", fontSize: "var(--text-sm)", marginTop: "var(--space-2)" }}>
+          <input type="checkbox" checked={rememberMapping} onChange={(e) => setRememberMapping(e.target.checked)} />
+          Remember this mapping for files with these columns
+        </label>
         <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-3)" }}>
           <button
             className="btn btn--primary"
             disabled={duplicateTargets.length > 0}
             onClick={() => {
+              if (rememberMapping) saveImportMapping(headers, columnMapping);
+              setUsedSavedMapping(false);
               setParsed(applyColumnMappingAndReview(headers, rawRows, columnMapping));
               setStep("reviewing");
             }}
@@ -2347,6 +2362,24 @@ function ImportPanel({ data, projectId, onDone, onImported }: ImportPanelProps) 
         </div>
       ) : null}
 
+      {usedSavedMapping ? (
+        <div className="saved-mapping-note" style={{ marginBottom: "var(--space-3)", fontSize: "var(--text-sm)" }}>
+          <p style={{ marginBottom: "var(--space-1)" }}>
+            <strong>Columns matched with your saved mapping.</strong>{" "}
+            <span className="text-secondary">
+              {headers
+                .map((h, i) => {
+                  const target = getImportMappingTargets().find((t) => t.key === columnMapping[i]);
+                  return (String(h || "").trim() || "Column " + (i + 1)) + " → " + (target ? target.label : "ignored");
+                })
+                .join(" · ")}
+            </span>
+          </p>
+          <button className="btn btn--quiet" onClick={() => setStep("mapping")}>
+            Change column mapping
+          </button>
+        </div>
+      ) : null}
       <p style={{ fontSize: "var(--text-base)", fontWeight: 600, marginBottom: "var(--space-1)" }}>
         Parsed {plural(summary.total_rows, "row")} — {plural(summary.imported, "activity", "activities")} will be imported, {plural(summary.warnings, "warning")}, {plural(summary.errors, "error")}.
       </p>

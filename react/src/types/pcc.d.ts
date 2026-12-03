@@ -523,6 +523,16 @@ export interface PCCSettings {
   ollama_host?: string;
   ollama_model?: string;
   time_zone?: string;
+  import_column_mappings?: PCCImportColumnMapping[];
+}
+
+/** Schema v68 (Gate 4.1): a remembered Excel import column mapping. */
+export interface PCCImportColumnMapping {
+  signature: string;
+  headers: string[];
+  /** Canonical key, or "" to ignore, per column in column order. */
+  mapping: string[];
+  saved_at: string;
 }
 
 export interface PCCRelationship {
@@ -1337,6 +1347,8 @@ export interface ReadImportFileResult {
   rawRows: any[][] | null;
   columnMapping: { [colIndex: number]: string | undefined } | null;
   parsed: ParsedScheduleImport | null;
+  /** Gate 4.1: true when a remembered mapping was applied (headers/rawRows/columnMapping are then set too). */
+  usedSavedMapping?: boolean;
 }
 
 export interface ScheduleExportInput {

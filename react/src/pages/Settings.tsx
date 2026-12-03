@@ -39,6 +39,7 @@ import {
   nowInEffectiveZone,
 } from "../services/settingsService";
 import { listOllamaModels } from "../services/ollamaService";
+import { deleteImportMapping } from "../services/scheduleService";
 import { formatDate, formatDateTime, localTodayIso } from "../utils/localDate";
 import { plural } from "../utils/plural";
 
@@ -400,6 +401,39 @@ export default function SettingsPage() {
             onChange={handlePatternChange}
           />
         </div>
+      </div>
+
+      {/* Gate 4.1: Excel column mappings remembered from Schedule → Import. */}
+      <div className="panel" style={{ maxWidth: 480 }}>
+        <h3 style={{ marginBottom: 6 }}>Saved import mappings</h3>
+        {(settings.import_column_mappings || []).length === 0 ? (
+          <p className="text-secondary" style={{ margin: 0, fontSize: "var(--text-sm)" }}>
+            None yet. Tick "Remember this mapping" when you match an Excel schedule's columns on import.
+          </p>
+        ) : (
+          <ul className="saved-mappings" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+            {(settings.import_column_mappings || []).map((m) => (
+              <li key={m.signature} style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-2) 0", borderBottom: "1px solid var(--divider)" }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: "var(--text-sm)", overflowWrap: "anywhere" }}>{m.headers.filter(Boolean).join(", ")}</div>
+                  <div className="text-secondary" style={{ fontSize: "var(--text-xs)" }}>
+                    {plural(m.headers.length, "column")} · saved {formatDate(m.saved_at)}
+                  </div>
+                </div>
+                <button
+                  className="btn btn--quiet"
+                  aria-label={"Delete saved mapping for " + m.headers.filter(Boolean).join(", ")}
+                  onClick={() => {
+                    deleteImportMapping(m.signature);
+                    refresh();
+                  }}
+                >
+                  Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {window.PCC_ELECTRON ? (

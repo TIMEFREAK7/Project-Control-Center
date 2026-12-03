@@ -9,7 +9,7 @@ const assert = require("assert");
 
 // The version every dataset below must end at. Kept exact on purpose (this file tests the
 // migration chain itself): bump it, and add the new step's checks, with each SCHEMA_VERSION bump.
-const FINAL_SCHEMA_VERSION = 67;
+const FINAL_SCHEMA_VERSION = 68;
 
 let passed = 0;
 let failed = 0;
@@ -1834,6 +1834,36 @@ check("migrating a v65 dataset backfills ollama_enabled:false, ollama_host:\"htt
   assert.strictEqual(data.settings.ollama_enabled, false);
   assert.strictEqual(data.settings.ollama_host, "http://localhost:11434");
   assert.strictEqual(data.settings.ollama_model, "");
+  assert.strictEqual(data.settings.company_name, "Existing Co", "an existing, unrelated setting must survive the migration untouched");
+});
+
+check("migrating a v67 dataset backfills settings.import_column_mappings: [] (Gate 4.1) and keeps every other setting", () => {
+  const v67 = {
+    schema_version: 67,
+    meta: { app_name: "x", created_at: "2026-01-01T00:00:00.000Z", last_saved_at: null, last_exported_at: null },
+    settings: { theme: "light", sidebar_collapsed: false, density: "comfortable", company_name: "Existing Co", time_zone: "Asia/Kolkata", backup_reminder_days: 7, backup_nudge_dismissed_at: null, document_reminder_due_soon_days: 14, action_centre_upcoming_days: 30, company_logo_filename: "", company_logo_mime_type: "", active_project_id: "", last_used_names: {}, pinned_project_ids: [], sync_mirror_enabled: false, sync_mirror_folder_path: "", ollama_enabled: false, ollama_host: "http://localhost:11434", ollama_model: "" },
+    projects: [], documents: [], risks: [], daily_logs: [], meetings: [], rfis: [], change_orders: [], decisions: [], lessons_learned: [],
+    knowledge_base_articles: [],
+    schedules: [],
+    wbs_items: [], activities: [], relationships: [], schedule_baselines: [], recovery_actions: [],
+    delay_records: [],
+    delay_activity_links: [],
+    schedule_performance_snapshots: [],
+    cost_budget_items: [], cost_actuals: [],
+    resources: [], resource_assignments: [], resource_unavailability: [],
+    vendors: [], vendor_contacts: [], vendor_project_links: [], vendor_documents: [],
+    vendor_meeting_links: [], vendor_rfi_links: [], vendor_risk_links: [], vendor_performance: [], vendor_notes: [],
+    document_types: [], project_document_requirements: [],
+    executive_summaries: [], weekly_reviews: [],
+    packages: [], commitments: [],
+    report_templates: [],
+  };
+  const store = loadStoreWith(JSON.stringify(v67));
+  const data = store.get();
+  assert.strictEqual(data.schema_version, FINAL_SCHEMA_VERSION);
+  assert.deepStrictEqual(data.settings.import_column_mappings, []);
+  assert.strictEqual(data.settings.time_zone, "Asia/Kolkata");
+  assert.strictEqual(data.settings.theme, "light");
   assert.strictEqual(data.settings.company_name, "Existing Co", "an existing, unrelated setting must survive the migration untouched");
 });
 

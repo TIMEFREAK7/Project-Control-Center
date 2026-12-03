@@ -9,6 +9,7 @@ import type {
   PCCStoreData,
   PCCProject,
   PCCSchedule,
+  PCCImportColumnMapping,
   PCCWbsItem,
   PCCActivity,
   PCCRelationship,
@@ -981,7 +982,10 @@ export function readImportFile(file: File, projectId: string): Promise<ReadImpor
           var duplicateMatches = findScheduleFileDuplicates(projectId, fp, file);
           var scheduleName = file.name.replace(/\.(xlsx|xls)$/i, "");
 
-          if (needsManualMapping) {
+          var saved = needsManualMapping ? findSavedImportMapping(headers) : null;
+          if (saved) {
+            resolve({ sourceType: "excel", importFile: importFile, scheduleName: scheduleName, duplicateMatches: duplicateMatches, needsManualMapping: false, headers: headers, rawRows: rows, columnMapping: saved, parsed: applyColumnMappingAndReview(headers, rows, saved), usedSavedMapping: true });
+          } else if (needsManualMapping) {
             resolve({ sourceType: "excel", importFile: importFile, scheduleName: scheduleName, duplicateMatches: duplicateMatches, needsManualMapping: true, headers: headers, rawRows: rows, columnMapping: autoMapping, parsed: null });
           } else {
             resolve({ sourceType: "excel", importFile: importFile, scheduleName: scheduleName, duplicateMatches: duplicateMatches, needsManualMapping: false, headers: null, rawRows: null, columnMapping: null, parsed: window.PCC.scheduleImportService.parseRows(headers, rows) });
@@ -1048,6 +1052,65 @@ export function readImportFile(file: File, projectId: string): Promise<ReadImpor
 
 export function applyColumnMappingAndReview(headers: any[], rawRows: any[][], columnMapping: { [colIndex: number]: string | undefined }): ParsedScheduleImport {
   return window.PCC.scheduleImportService.parseRows(headers, rawRows, columnMapping);
+}
+
+// ===== Gate 4.1: remembered Excel column mappings (settings.import_column_mappings) =====
+
+/** The same headings in the same order (trimmed, case ignored) give the same signature. */
+export function importHeaderSignature(headers: any[]): string {
+  return headers
+    .map(function (h) {
+      return String(h == null ? "" : h).trim().toLowerCase();
+    })
+    .join("\u001f");
+}
+
+export function listSavedImportMappings(): PCCImportColumnMapping[] {
+  return window.PCC.store.get().settings.import_column_mappings || [];
+}
+
+/** The remembered mapping for exactly these headings, as { colIndex: key }, or null. */
+export function findSavedImportMapping(headers: any[]): { [colIndex: number]: string | undefined } | null {
+  var sig = importHeaderSignature(headers);
+  var entry = listSavedImportMappings().find(function (m) {
+    return m.signature === sig && m.mapping.length === headers.length;
+  });
+  if (!entry) return null;
+  var out: { [colIndex: number]: string | undefined } = {};
+  entry.mapping.forEach(function (key, i) {
+    if (key) out[i] = key;
+  });
+  return out;
+}
+
+/** Remembers a mapping for these headings; an earlier one for the same headings is replaced. */
+export function saveImportMapping(headers: any[], columnMapping: { [colIndex: number]: string | undefined }): void {
+  var sig = importHeaderSignature(headers);
+  var entry: PCCImportColumnMapping = {
+    signature: sig,
+    headers: headers.map(function (h) {
+      return String(h == null ? "" : h).trim();
+    }),
+    mapping: headers.map(function (_h, i) {
+      return columnMapping[i] || "";
+    }),
+    saved_at: new Date().toISOString(),
+  };
+  window.PCC.store.update(function (d) {
+    var list = (d.settings.import_column_mappings || []).filter(function (m) {
+      return m.signature !== sig;
+    });
+    list.push(entry);
+    d.settings.import_column_mappings = list;
+  });
+}
+
+export function deleteImportMapping(signature: string): void {
+  window.PCC.store.update(function (d) {
+    d.settings.import_column_mappings = (d.settings.import_column_mappings || []).filter(function (m) {
+      return m.signature !== signature;
+    });
+  });
 }
 
 /** Turns a scheduleImportService.parseRows() result into store-shaped WBS/Activity/
