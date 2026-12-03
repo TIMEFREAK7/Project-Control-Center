@@ -449,7 +449,40 @@ and features behind parsers that read untrusted files.
   before the phone fix; after it only the two import tests ran, at Aditya's request (next full run
   with the next gate). Mirror rebuilt (`store.js`): 8/8 tab shots byte-identical.
 
-**Gate 4.2 — MSP XML / P6 XER resource assignment import.**
+**Gate 4.2a — MS Project XML resources and assignments (split from 4.2, 2026-12-03).**
+- **Code today:** `mspXmlService.js` skips `<Resources>`/`<Assignments>` on purpose (its header:
+  deferred to "a future, focused gate"). PCC already has portfolio-wide `resources` and
+  `resource_assignments` (`newResource`, `newResourceAssignment`), so **no schema change**.
+- **Agreed scope (Aditya, 2026-12-03):**
+  - Goal: an MSP XML import also brings in its resources and assignments, never duplicating a
+    resource.
+  - In: parse Resources (name, type, max units) and Assignments (task UID, resource UID, units);
+    Work → labor, Material → material, Cost resources skipped with a warning; match to existing
+    PCC resources by exact name (trimmed, case ignored) = use existing; close names (fuzzy) are
+    flagged and need a choice (use existing / create new); new names show "will be created" and
+    can be unticked (that resource and its assignments are skipped); a "Resources" section on the
+    import review step; confirming creates the chosen resources and one assignment per MSP
+    assignment on the new schedule's activities, quantity = MSP units (300% → 3).
+  - Out: P6 (Gate 4.2b), resource export (4.3), resource calendars/rates/costs, activity codes,
+    editing existing resources.
+  - Files: `src/js/mspXmlService.js`, `react/src/services/scheduleService.ts`,
+    `react/src/pages/Schedule.tsx`, new tests.
+  - Real-file input: Aditya's usual MSP layout (a 66 kV substation schedule). Tests use made-up
+    names in XML shaped like his export; the real file stays out of the repo.
+  - Acceptance: parser tests (resources, assignments, units, cost-resource skip); e2e: matched /
+    new / close-match, unticked creates nothing, no duplicate ever, assignments on the right
+    activities with the right quantity; existing MSP import tests green; new tests fail on the old
+    build first; full suite UTC + IST (also covers the run owed from 4.1); Chromium shots of the
+    review step, both themes and sizes.
+  - Risks: fuzzy matches can be wrong (hence the explicit choice); MSP units are % of one unit, so
+    0.5 means half-time and quantity becomes 0.5 (shown before saving); MSP version quirks.
+- **Status:** open, scope agreed 2026-12-03; waiting on an XML export of Aditya's layout.
+
+**Gate 4.2b — P6 XER resources and assignments.** Deferred until Aditya works in P6 again
+(2026-12-03). Same matching rules as 4.2a, from `RSRC`/`TASKRSRC`.
+
+**Gate 4.2 — MSP XML / P6 XER resource assignment import.** *Split into 4.2a and 4.2b above
+(2026-12-03); the original text is kept below for reference.*
 - **Build:**
   - Import `RSRC`/`TASKRSRC` (XER) and Resources/Assignments (MSP XML).
   - Match to existing PCC Resources by name. Show a preview of new vs. matched resources.
