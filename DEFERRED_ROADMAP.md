@@ -476,7 +476,8 @@ and features behind parsers that read untrusted files.
     review step, both themes and sizes.
   - Risks: fuzzy matches can be wrong (hence the explicit choice); MSP units are % of one unit, so
     0.5 means half-time and quantity becomes 0.5 (shown before saving); MSP version quirks.
-- **Status:** open, scope agreed 2026-12-03; waiting on an XML export of Aditya's layout.
+- **Status:** parked 2026-12-03: Aditya's usual MSP layout carries no resources (its Resource and
+  Assignment sheets are empty), so 4.5 comes first. Scope still valid.
 
 **Gate 4.2b — P6 XER resources and assignments.** Deferred until Aditya works in P6 again
 (2026-12-03). Same matching rules as 4.2a, from `RSRC`/`TASKRSRC`.
@@ -499,6 +500,38 @@ and features behind parsers that read untrusted files.
 - Blocked until Gate 0.3 identifies the producing software. Then inspect feasibility before
   scoping.
 - **Status:** closed 2026-11-26 (Gate 0.3): no `.sml`/`.plf` files are in use.
+
+**Gate 4.5 — MS Project's Excel export, imported properly (2026-12-03).**
+- **Code today:** Aditya's usual export (Task_Table sheet: ID, Active, Task Mode, Name, Duration,
+  Planned %, Completed %, Baseline Start/Finish, Actual start/finish, Predecessors, Outline Level…)
+  imports with every duration lost ("22 days" fails `parseNumber`), lagged links like "3FS+5d"
+  rejected, Outline Level ignored (summaries become activities), progress columns unmapped.
+- **Agreed scope (Aditya, 2026-12-03):**
+  - Durations: "N days/day/d" (decimals kept), w/wk ×5, h/hrs ÷8, mo ×20; MSP's "?" estimate mark
+    dropped; elapsed units (edays) read as days with a warning.
+  - Lags: same unit rules ("3FS+5d", "3SS+2 days", "4FF-1w"); percent lags skipped with a warning.
+  - Outline Level → WBS: a row whose next row is deeper is a summary → WBS item (parent from the
+    level above, codes from outline position 1, 1.2, 1.2.3…); leaves go under the nearest summary;
+    the level-0 project row is skipped; links to summaries warned and skipped (as the XML import).
+  - 0-day leaf → milestone.
+  - Aliases: "Completed %" → % complete; "Actual start/finish" → actual dates carried through
+    `buildScheduleRecords`, status derived from them when there's no Status column; "Outline
+    level"; "Active" (rows marked No skipped, counted on review). Mapping pickers offer the new
+    keys; the Excel grid editor's `CANONICAL_HEADERS` unchanged.
+  - Out: resource/assignment sheets (4.2a), Task Mode, custom columns (e.g. "Flot"), baselines as
+    their own record, changing how PCC's own template imports. No schema change.
+  - Files: `src/js/scheduleImportService.js`, `react/src/services/scheduleService.ts`, maybe a help
+    line in `Schedule.tsx`, tests.
+  - Acceptance: unit tests for every duration/lag form, summaries, level-0 skip, milestones,
+    inactive rows, actuals; e2e with a made-up MSP-shaped workbook (0 unreadable durations, 0 lost
+    lagged links, WBS built, summaries not activities); Aditya's real file checked on this laptop
+    only, counts only (before: 104/104 durations lost, 14 links dropped; target 0 and 0); existing
+    import tests green; new tests fail on the old build; full suite UTC + IST (also the run owed
+    from 4.1); Chromium shots of the review step, both themes and sizes.
+  - Risks: unit conversions assume 5-day weeks, 20-day months, 8-hour days (review warns when a
+    non-day unit was converted); Outline Level relies on outline row order (MSP's export has it);
+    summary rows stop being activities.
+- **Status:** open, scope agreed 2026-12-03; build next.
 
 ---
 

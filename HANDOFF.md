@@ -18,9 +18,10 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
 - **2026-12-03:** Gate 7.6 closed (Aditya: 47 `confirm()` calls + 20 test files not worth it).
   **Gate 7.7 (printed reports) done and merged**, which ends Phase 7's look track. 147 test files.
   **Gate 4.1 (saved Excel column mappings) done and merged; schema 68.** Aditya parked cost
-  Phase 1 (1.1–1.3) to focus on planning. Next gate: **4.2a (MS Project XML resources +
-  assignments)**, scope agreed in `DEFERRED_ROADMAP.md`; waiting on an XML export of Aditya's
-  usual MSP layout (he shared a `.mpp`, which PCC can't read). P6 (4.2b) deferred until he uses it. **Run the full suite (UTC + IST) with the next gate:** the
+  Phase 1 (1.1–1.3) to focus on planning. Next gate: **4.5 (MS Project's Excel export
+  imported properly: durations, lags, Outline Level → WBS, actuals)**, scope agreed in
+  `DEFERRED_ROADMAP.md`; build next. 4.2a (MSP XML resources) parked: his usual layout has no
+  resources. P6 (4.2b) deferred until he uses it. **Run the full suite (UTC + IST) with the next gate:** the
   4.1 phone-layout fix was checked with the two import tests only (Aditya's call). Still pending outside the roadmap: the Windows .exe (end of Phase 7), after
   which Aditya takes the storage reading (Gate 6.2). The `index.html` guard hook is on `main` now (it came with 7.7).
 - Waiting on Aditya: Gate 0.1 (phone check of At a Glance 1.9 + predictive back) and the real
