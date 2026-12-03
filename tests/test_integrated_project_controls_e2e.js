@@ -212,7 +212,8 @@ function findButtonByText(dom, text) {
 
     var text = outlet().textContent;
     assert.ok(text.indexOf("Status Date & Baseline Summary") !== -1);
-    assert.ok(text.indexOf("Status Date") !== -1 && text.indexOf("2026-01-01") !== -1);
+    // Gate 7.7: report dates are shown in the app's format.
+    assert.ok(text.indexOf("Status Date") !== -1 && text.indexOf(win.PCC.dates.formatDate("2026-01-01")) !== -1);
     assert.ok(text.indexOf("Delay & Recovery Summary") !== -1);
     assert.ok(text.indexOf("Unaddressed Delay Days") !== -1 && text.indexOf("9") !== -1);
     assert.ok(text.indexOf("Schedule Performance Summary") !== -1);

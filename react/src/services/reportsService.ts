@@ -89,6 +89,11 @@ function today(): string {
   return localTodayIso();
 }
 
+/** A date for a report cell, in the app's format; "—" when there is none. */
+function shownDate(value: string | null | undefined): string {
+  return formatDate(value) || "—";
+}
+
 function esc(s: unknown): string {
   var div = document.createElement("div");
   div.textContent = s === null || s === undefined ? "" : String(s);
@@ -207,8 +212,8 @@ export function buildProjectReport(
       ["Contract Type", esc(project.contract_type || "—")],
       ["Contract Value", esc(fmtMoney(project.contract_value, project.currency))],
       ["Budget", esc(fmtMoney(project.budget, project.currency))],
-      ["Start Date", esc(project.start_date || "—")],
-      ["Finish Date", esc(project.finish_date || "—")],
+      ["Start Date", esc(shownDate(project.start_date))],
+      ["Finish Date", esc(shownDate(project.finish_date))],
       ["Project Manager", esc(project.project_manager || "—")],
       ["Location", esc(project.location || "—")],
     ];
@@ -263,7 +268,7 @@ export function buildProjectReport(
               esc(r.number),
               esc(r.subject || "(untitled)"),
               esc(r.status) + (overdue ? " — OVERDUE" : ""),
-              esc(r.date_required || "—"),
+              esc(shownDate(r.date_required)),
               esc(r.assigned_to || "—"),
             ];
           })
@@ -338,7 +343,7 @@ export function buildProjectReport(
               esc(r.description || "(untitled)"),
               esc(activity ? activity.name : "—"),
               esc(r.status) + (overdue ? " — OVERDUE" : ""),
-              esc(r.target_recovery_date || "—"),
+              esc(shownDate(r.target_recovery_date)),
               esc(r.responsible_person || "—"),
             ];
           })
@@ -363,7 +368,7 @@ export function buildProjectReport(
         table(
           ["Title", "Decided By", "Decision Date"],
           pendingDecisions.map(function (d) {
-            return [esc(d.title || "(untitled)"), esc(d.decided_by || "—"), esc(d.decision_date || "—")];
+            return [esc(d.title || "(untitled)"), esc(d.decided_by || "—"), esc(shownDate(d.decision_date))];
           })
         )
       );
@@ -404,7 +409,7 @@ export function buildProjectReport(
             var openCount = (m.actions || []).filter(function (a) {
               return a.status === "open";
             }).length;
-            return [esc(m.meeting_date), esc(m.title || "(untitled)"), String(openCount)];
+            return [esc(shownDate(m.meeting_date)), esc(m.title || "(untitled)"), String(openCount)];
           })
         )
       );
@@ -439,7 +444,7 @@ export function buildProjectReport(
         table(
           ["Date", "Weather", "Manpower", "Incidents"],
           logs.slice(0, 10).map(function (l) {
-            return [esc(l.log_date), esc(l.weather || "—"), esc(l.manpower || "—"), l.incidents ? esc(l.incidents) : "—"];
+            return [esc(shownDate(l.log_date)), esc(l.weather || "—"), esc(l.manpower || "—"), l.incidents ? esc(l.incidents) : "—"];
           })
         )
       );

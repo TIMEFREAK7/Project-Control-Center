@@ -58,8 +58,10 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
   Portfolio contract total per currency; reportsService inline sizes → classes.
 - Fixed (pre-existing, seen in the before PDFs): Snapshot 3 sheets → 1; blank last sheet; dark
   frame + white heading from dark mode; Pack's stranded "Project Snapshot" heading; no margins.
-- Left: Pack S-curve overshoots 100% and has no grid (`--grid-line` undefined, Gantt too); report
-  table dates still ISO.
+- Follow-up (same day): report table dates via `formatDate` (`shownDate()` in both files); S-curve
+  skips finish-before-start activities and uses `--divider` for its grid. `test_integrated_project_
+  controls_e2e.js` now expects the formatted status date. Left: `--grid-line` is undefined, so the
+  Schedule Gantt draws no tick grid lines (a screen change, needs its own yes).
 - Tests: new `test_printed_reports_phase7.js` (2/13 old, 13/13 new); suite green UTC + IST.
 - Tools: `scratch/pcc-7.7/print-pdfs.js` (seeded, prints the 4 outputs to PDF; arg theme),
   `pdf-to-png.js` (renders PDFs with the app's own pdf.js; no poppler here), `print-sheets.js`.
