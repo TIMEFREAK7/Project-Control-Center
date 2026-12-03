@@ -404,7 +404,41 @@ and features behind parsers that read untrusted files.
 - **Build:** "Save this mapping" in `settings`, keyed by a signature of the source headers.
   Auto-applied when the same headers are seen again, and always editable.
 - **Schema:** a small bump for the settings key.
-- **Status:** open.
+- **Code today (checked 2026-12-03):** Excel import guesses columns only from
+  `scheduleImportService.js`'s fixed `HEADER_MAP` (`autoDetectColumnMapping`). Any other heading
+  sends the user to the manual mapping step (`Schedule.tsx` ~2242, `scheduleService.ts`
+  `applyColumnMappingAndReview`), and the picks are thrown away after the import. MSP XML and P6
+  XER don't use this step.
+- **Agreed scope (Aditya, 2026-12-03; picked over cost Phase 1, which is parked):**
+  - Goal: map a custom Excel template once; the next file with the same headings imports
+    without the mapping step.
+  - In:
+    - Schema 67 → 68: `settings.import_column_mappings` (array, backfilled `[]`). Each entry:
+      the header signature (headings trimmed + lower-cased, in column order, joined), the
+      original headings, the mapping (heading → canonical key), and when it was saved.
+    - A "Remember this mapping" tick on the mapping step. Saving again for the same signature
+      replaces the old entry (that is how it is edited).
+    - On a later import, an exact signature match skips the mapping step. The review screen says
+      a saved mapping was used, shows it, and offers "Change column mapping" (back to the
+      pre-filled mapping step).
+    - Settings: a short list of saved mappings (the headings, saved date) with Delete.
+  - Out: MSP XML / P6 XER (no mapping step); fuzzy or partial header matching; sharing mappings
+    between devices beyond normal export/import of the data file; a mapping name field.
+  - Files: `src/js/store.js` (migration step + default), `react/src/services/scheduleService.ts`,
+    `react/src/pages/Schedule.tsx`, `react/src/pages/Settings.tsx`, `react/src/types/pcc.d.ts`,
+    `tests/test_store_schema_v54_migration.js` (`FINAL_SCHEMA_VERSION` 68 + the step's checks),
+    a new e2e test.
+  - Acceptance: migration v67→v68 test; e2e: map + tick → saved; same headings → no mapping
+    step and the saved mapping applied; different order or one changed heading → mapping step as
+    today; "Change column mapping" works; Settings delete removes it; unticked → nothing saved;
+    the new test fails on the old build first; `test_schedule_import_column_mapping_e2e.js` and
+    the full suite green in UTC and IST; Chromium shots of the mapping step, review screen and
+    Settings list (both themes, 1440×900 and 412×915).
+  - Risks: first schema bump since 67 (Gate 1.2 had pencilled in 68; it now takes the next free
+    number); `store.js` is shared with At a Glance, so the mirror must be rebuilt and its 4 tabs
+    compared; a template whose headings stay the same but change meaning would map silently,
+    which is why the review screen always shows the mapping used.
+- **Status:** open, scope agreed 2026-12-03; next to build.
 
 **Gate 4.2 — MSP XML / P6 XER resource assignment import.**
 - **Build:**
@@ -916,6 +950,7 @@ time, never two open at once:
 
 - **Look:** 7.0 → 7.1 → 7.2 → 7.3 → 7.4 → 7.5a–f → 7.7 (7.6 closed 2026-12-03).
 - **Features:** 1.1 → 3.1 → 1.2 → 2.1 → (2.2) → 3.3 → 3.2 → 4.1 → 3.7 → the rest as needed.
+  **Revised 2026-12-03 (Aditya):** planning work first; cost Phase 1 parked. Next: 4.1.
 
 Do 7.0–7.4 before any feature gate that adds a new screen or panel, so new UI is built once in
 the new look. 6.2, 6.5 and 6.6 run when their own conditions say so. (Order revised 2026-11-11;

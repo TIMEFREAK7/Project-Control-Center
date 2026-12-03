@@ -17,8 +17,10 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
   (1.10.0 last built).
 - **2026-12-03:** Gate 7.6 closed (Aditya: 47 `confirm()` calls + 20 test files not worth it).
   **Gate 7.7 (printed reports) done and merged**, which ends Phase 7's look track. 147 test files.
-  Next: the Windows .exe (end of Phase 7), then Aditya's storage reading (Gate 6.2). Features
-  track: 1.1. The `index.html` guard hook is on `main` now (it came with 7.7).
+  Next gate: **4.1 (saved Excel column mappings, schema → 68)**, scope agreed and written in
+  `DEFERRED_ROADMAP.md`'s 4.1 section; not started. Aditya parked cost Phase 1 (1.1–1.3) to
+  focus on planning. Still pending outside the roadmap: the Windows .exe (end of Phase 7), after
+  which Aditya takes the storage reading (Gate 6.2). The `index.html` guard hook is on `main` now (it came with 7.7).
 - Waiting on Aditya: Gate 0.1 (phone check of At a Glance 1.9 + predictive back) and the real
   Storage Management → App data reading (decides Gate 6.2). Aditya will take the storage
   reading once the next Windows .exe is built (end of Phase 7), from that installed app.
