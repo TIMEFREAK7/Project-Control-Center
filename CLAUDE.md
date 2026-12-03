@@ -104,7 +104,7 @@ enough) · ExcelJS stays 4.4.0 (write-only use) · Resource rate×usage cost (no
 - `migrate()`'s final backfill only adds whole missing keys; each bump still backfills its fields.
 - Schema bump: a migration step (it sets the version, not the constant) + bump
   `FINAL_SCHEMA_VERSION` in `test_store_schema_v54_migration.js`. Other tests use
-  `tests/schemaVersion.js`, never a literal. Current: **67**.
+  `tests/schemaVersion.js`, never a literal. Current: **68**.
 
 ## Mirror app "At a Glance" (G: One-way data mirror)
 - One-way Windows → Android, read-only, no write-back. `dataMirror.js` writes on Windows only

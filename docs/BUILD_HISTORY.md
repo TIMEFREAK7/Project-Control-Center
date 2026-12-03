@@ -6975,3 +6975,17 @@ inside report tables are still shown as YYYY-MM-DD.
 **Follow-up the same day.** Dates inside the printed tables now read like the rest of the app,
 and the Management Pack's progress chart has its grid lines and no longer shoots past 100% when
 an activity's finish date is before its start date.
+## Gate 4.1: Saved Excel column mappings (2026-12-03)
+
+**What changed for Aditya.** When an Excel schedule's columns don't use PCC's names, the
+mapping step now has "Remember this mapping for files with these columns". Tick it once, and the
+next file from the same template goes straight to the review screen, which says the saved mapping
+was used, shows which column went where, and offers "Change column mapping". Settings lists the
+saved mappings with Delete. On a phone, the mapping step no longer cuts off its field pickers.
+
+**Decided along the way (Aditya).** Cost work (Phase 1) parked to focus on planning; this gate
+was picked over it. The full test suite ran before the phone fix; after it only the two import
+tests, with the next full run due with the next gate.
+
+**Not in this gate.** MS Project and P6 imports (they have no mapping step); matching headings
+that are close but not the same.
