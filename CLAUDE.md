@@ -72,6 +72,9 @@ enough) · ExcelJS stays 4.4.0 (write-only use) · Resource rate×usage cost (no
 - No literal font size, radius or colour in React pages or `styles.css` (outside token
   definitions): use `var(--text-*)`, `var(--radius-*)`, colour tokens. `test_no_style_literals.js`
   enforces it, so restyling stays a token-value change in `styles.css`.
+- Printed reports: print rules live in `styles.css` `@media print`; paper is light because
+  `layout.js` sets `data-theme="light"` on `beforeprint`. New report tables right-align figure
+  columns via `reportsService.numericColumns()` and open with `titleBlockEl` / `.report-doc__titleblock`.
 - Never write source through PowerShell `Set-Content`/`Out-File`/here-string pipes: they add a
   BOM, and a U+FEFF mid-`styles.css` silently drops the next rule (`test_components_phase7.js`).
 - Blobs (file bytes) live in IndexedDB (`blobStore.js`, binary only); everything else is one

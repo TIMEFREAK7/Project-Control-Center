@@ -888,7 +888,18 @@ Apply 7.2–7.4 and the "one primary action" rule. No new features, no moved dat
   - Risks: page counters come from Chromium (Electron 43 is fine; Android WebView printing is
     untested); `styles.css` changes, so At a Glance must be rebuilt and checked; the Snapshot's
     landscape page needs its own before/after.
-- **Status:** open, scope agreed 2026-12-03; next to build.
+- **Status:** done 2026-12-03 (Aditya signed off on the look). Title block on all four outputs
+  (`reportsService.titleBlockEl`, `.report-doc__titleblock`; Pack shows it when its cover is off);
+  "Page n of m" via `@page @bottom-right`; `layout.js` switches to the light theme on
+  `beforeprint` and back on `afterprint`; thead repeats, rows don't split, sections no longer
+  `break-inside: avoid`; figure columns `.num` via `numericColumns()`; Portfolio contract total per
+  currency. **Found in the before PDFs (pre-existing):** the "1-page" Snapshot printed on 3 sheets
+  (screen heading on sheet 1, then the named landscape page); a blank last sheet (`html/body` full
+  height); from dark mode a dark frame and white heading; the Pack's "Project Snapshot" heading
+  stranded; portrait pages had no margin. All fixed. **Found, not fixed:** the Pack's S-curve goes
+  past 100% and has no grid (`--grid-line` is undefined; the Schedule Gantt uses it too); dates
+  inside report tables are still ISO. New `test_printed_reports_phase7.js` (2/13 on the old
+  build). Mirror rebuilt: 8/8 tab shots byte-identical.
 
 **Out of scope for Phase 7 unless Aditya reopens them:** a new logo or app icon; charts or
 illustrations that do not exist today; onboarding or sample data; mobile Gantt simplification

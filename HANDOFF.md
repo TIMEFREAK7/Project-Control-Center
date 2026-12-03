@@ -16,10 +16,9 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
   (`cd tests && npm test`), green in UTC and IST. Windows installer builds natively on this PC
   (1.10.0 last built).
 - **2026-12-03:** Gate 7.6 closed (Aditya: 47 `confirm()` calls + 20 test files not worth it).
-  Next is **Gate 7.7 (printed reports)**, scope agreed and written in `DEFERRED_ROADMAP.md`'s
-  7.7 section (4 outputs; print styles live in `styles.css`, not `reportsService.ts`). Not
-  started. Start it from this branch (`git branch -m gate-7.6 gate-7.7`; it holds only the
-  index.html hook + docs). Features track: 1.1.
+  **Gate 7.7 (printed reports) done and merged**, which ends Phase 7's look track. 147 test files.
+  Next: the Windows .exe (end of Phase 7), then Aditya's storage reading (Gate 6.2). Features
+  track: 1.1. The `index.html` guard hook is on `main` now (it came with 7.7).
 - Waiting on Aditya: Gate 0.1 (phone check of At a Glance 1.9 + predictive back) and the real
   Storage Management → App data reading (decides Gate 6.2). Aditya will take the storage
   reading once the next Windows .exe is built (end of Phase 7), from that installed app.
@@ -48,6 +47,24 @@ it (and a zip) to Aditya directly after every major upgrade, not just committing
 - Open small items: Dashboard's own 7 phone filters stack (Portfolio's `.filter-fold` would fix
   it); Executive Center's "INR 42,00,00,000" wraps in its KPI tile; title still truncates for
   the 4 longest page names at 360 px.
+
+## 2026-12-03 — Gate 7.7: Printed reports
+
+- Four outputs: Project status + Portfolio summary (`reportsService.ts`), Project Snapshot +
+  Management Pack (`ExecutiveCenter.tsx`). Print rules are `styles.css`'s `@media print` block.
+- Built: title block (`titleBlockEl`, `.report-doc__titleblock`, dates via `formatDate`); "Page n
+  of m" (`@page @bottom-right`); light paper via `layout.js` `beforeprint`/`afterprint`; thead
+  repeats, rows don't split, sections may break; `.num` figure columns via `numericColumns()`;
+  Portfolio contract total per currency; reportsService inline sizes → classes.
+- Fixed (pre-existing, seen in the before PDFs): Snapshot 3 sheets → 1; blank last sheet; dark
+  frame + white heading from dark mode; Pack's stranded "Project Snapshot" heading; no margins.
+- Left: Pack S-curve overshoots 100% and has no grid (`--grid-line` undefined, Gantt too); report
+  table dates still ISO.
+- Tests: new `test_printed_reports_phase7.js` (2/13 old, 13/13 new); suite green UTC + IST.
+- Tools: `scratch/pcc-7.7/print-pdfs.js` (seeded, prints the 4 outputs to PDF; arg theme),
+  `pdf-to-png.js` (renders PDFs with the app's own pdf.js; no poppler here), `print-sheets.js`.
+  Sheets: `scratch/pcc-7.7/sheets/`. Mirror rebuilt on D: (`scratch/pcc-7.5c/build-mirror.ps1
+  -Tmp D:\...`): 8/8 byte-identical.
 
 ## 2026-11-30 — Gate 7.5f: Vendor Profile page pass
 
